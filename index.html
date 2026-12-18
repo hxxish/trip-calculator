@@ -90,6 +90,19 @@ body{touch-action:manipulation;-webkit-font-smoothing:antialiased}
 .seg2{display:flex;gap:8px;margin-top:14px}
 .seg2 button{flex:1;padding:11px;border:0;border-radius:12px;background:color-mix(in srgb,var(--acx) 14%,transparent);color:var(--acx);font-weight:700}
 .seg2 button.on{background:var(--acx);color:var(--ac)}
+.pl{display:grid;gap:8px}
+.pl label{margin:0;color:var(--tx);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pl input{display:none}.pl small{opacity:.75;font-size:12px}
+.pl label:has(input:checked){background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:10px 0 8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:9px;transition:width .5s}
+.bdg{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:3px 9px;align-self:center}
+.ar{flex-wrap:wrap}
+.chipb{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:0 14px;font-size:13px;font-weight:600}.chipb.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.srch{display:flex;gap:8px;margin:6px 0 8px}
+.bill{white-space:pre-wrap;font:14px/1.6 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}
+#toast.act{pointer-events:auto}#toast button{background:none;border:0;color:inherit;text-decoration:underline;font-weight:800;margin-left:10px}
+.seg2{flex-wrap:wrap}.seg2 button{flex:1 1 40%}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -103,10 +116,9 @@ body{touch-action:manipulation;-webkit-font-smoothing:antialiased}
 <div id="hr" hidden><div class="hl"><span class="dot"></span>Trip in progress · <span id="hrt">00:00</span></div><div class="hf" id="hrf">MVR 0</div><button class="start" data-act="open">Open trip</button></div>
 </div>
 <div class="tiles"><div class="tile"><span>Trips today</span><b id="t1">–</b></div><div class="tile"><span>Earned today</span><b id="t2">–</b></div><div class="tile"><span>Month profit</span><b id="t3">–</b></div></div>
-<div class="card"><h3>How fares work</h3>
-<div class="gd"><i></i><div><b>Standard:</b> MVR 420 for the first hour (even for 1 minute), then MVR 7 per minute.</div></div>
-<div class="gd"><i class="n"></i><div><b>Night:</b> start after 22:01 and pass 23:00 and the first hour is MVR 600. Start by 22:00 and each minute after 23:00 is MVR 10. Night ends at 6:00, then day minutes again.</div></div>
-<div class="gd"><i class="s"></i><div><b>Special:</b> MVR 660 for the first hour, then MVR 11 per minute.</div></div></div>
+<div class="card"><div class="rw"><b>Today’s goal</b><b id="gv">MVR 0</b></div><div class="bar"><i id="gb"></i></div><div class="mu" id="gt"></div><div class="mu" id="gm" style="margin-top:2px"></div></div>
+<div class="card rw" id="ow" hidden style="align-items:center"><div><b>Owed to you</b><div class="mu" id="owt"></div></div><button class="btn" data-act="owed">View</button></div>
+<div class="card" id="hw"></div>
 <div class="card rw" id="ic" style="align-items:center"><div><b>Use it like an app</b><div class="mu">Add it to your home screen</div></div><button class="btn" data-act="install">Add</button></div>
 <div class="rw"><h3>Recent trips</h3><button class="lnk" data-go="trips">See all</button></div>
 <div id="recent" style="margin-top:8px"></div>
@@ -115,19 +127,29 @@ body{touch-action:manipulation;-webkit-font-smoothing:antialiased}
 
 <section class="scr" id="s-trips"><div class="top"><h1>Trips</h1><button class="lnk" data-act="manual">+ Add past trip</button></div>
 <div class="mn"><button data-m="-1" aria-label="Previous month">‹</button><b id="ml1"></b><button data-m="1" aria-label="Next month">›</button></div>
-<p class="mu" id="ts"></p><div id="tl"></div></section>
+<div class="srch"><input type="text" id="q" placeholder="Search all trips" autocomplete="off"><button class="chipb" id="fub" data-act="fu">Unpaid</button></div><p class="mu" id="ts"></p><div id="tl"></div></section>
 
 <section class="scr" id="s-money"><h1>Money</h1>
 <div class="mn"><button data-m="-1" aria-label="Previous month">‹</button><b id="ml2"></b><button data-m="1" aria-label="Next month">›</button></div>
 <div class="g2" id="ms"></div>
 <div class="rw" style="margin:6px 0 8px"><h3>Expenses</h3><button class="lnk" data-act="exp">+ Add expense</button></div>
 <div id="xl"></div></section>
+
+<section class="scr" id="s-set"><h1>Settings</h1>
+<div class="card rw" style="align-items:center;margin-top:12px"><div><span class="mu">Your name</span><br><b id="sn">–</b></div><button class="btn" data-act="name">Edit</button></div>
+<div class="rw" style="margin:6px 0 8px"><h3>Rate plans</h3><button class="lnk" data-act="padd">+ Add plan</button></div><div id="spl"></div>
+<div class="rw" style="margin:6px 0 4px"><h3>Monthly costs</h3><button class="lnk" data-act="cadd">+ Add cost</button></div><p class="mu" id="sct" style="margin:0 0 8px"></p><div id="scl"></div>
+<h3 style="margin:10px 0 8px">Backup and sync</h3>
+<div class="card"><div class="r2"><button class="btn" data-act="bk">Export backup</button><button class="btn" data-act="imp">Import backup</button></div>
+<div class="rw" style="margin-top:12px;align-items:center"><span class="mu" id="sst"></span><button class="btn" data-act="sync">Sync</button></div></div>
+</section>
 </div>
 
 <nav id="nav"><div>
 <button data-go="home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button data-go="trips"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Trips</button>
 <button data-go="money"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M16 14h2"/></svg>Money</button>
+<button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h8M19 6h1M4 12h2M13 12h7M4 18h9M20 18h0"/><circle cx="15.5" cy="6" r="2.5"/><circle cx="9.5" cy="12" r="2.5"/><circle cx="16.5" cy="18" r="2.5"/></svg>Settings</button>
 </div></nav>
 
 <div id="live"><div class="lw">
@@ -135,7 +157,7 @@ body{touch-action:manipulation;-webkit-font-smoothing:antialiased}
 <div class="mu" style="color:inherit;opacity:.85;margin-top:18px" id="lnm"></div>
 <div class="lf" id="lf">MVR 0</div>
 <div class="lsub" id="lt">00:00</div>
-<div class="seg2" id="lrs"><button data-act="rst">Standard</button><button data-act="rsp">Special</button></div>
+<div class="seg2" id="lrs"></div>
 <div class="glass"><div class="bd" id="lb"></div></div>
 <div class="glass"><b>Extra cost</b><input id="xi" type="number" inputmode="decimal" min="0" placeholder="Amount (MVR)"><input id="xdi" type="text" placeholder="Detail (e.g. waiting, luggage)"></div>
 <div style="height:20px"></div>
@@ -144,6 +166,7 @@ body{touch-action:manipulation;-webkit-font-smoothing:antialiased}
 </div></div>
 
 <div id="sheet"><div class="bk"></div><div id="pn"></div></div>
+<input type="file" id="imp" accept=".json,application/json" hidden>
 <div id="toast"></div>
 
 <script>
@@ -154,52 +177,83 @@ const dts=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const tms=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const today=()=>dts(new Date()),nowT=()=>tms(new Date());
 const money=n=>'MVR '+Math.round(n).toLocaleString('en-US');
+const fR=n=>'MVR '+(+n).toLocaleString('en-US',{maximumFractionDigits:2});
 const tod=m=>{const d=new Date(m*6e4);return d.getHours()*60+d.getMinutes()};
 const mins=(d,t)=>Math.floor(new Date(d+'T'+t+':00').getTime()/6e4);
 const isNight=t=>t>=1380||t<360;
 const setT=(el,t,b)=>{if(el.textContent!==t){el.textContent=t;if(b){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}}};
 const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-let S={trips:[],exp:[],seq:0},DB=null,B='',ready=false,got={},tab='home',mon=today().slice(0,7),live=false,A=null,raf=0;
-const K='tripcalc.v1',KA='tripcalc.active';
+const DEF=[{id:'st',name:'Pickup standard',veh:'Pickup',base:420,pm:7,night:1,nb:600,npm:10},{id:'sp',name:'Pickup special',veh:'Pickup',base:660,pm:11,night:0,nb:0,npm:0}];
+const dSet=()=>({plans:DEF.map(p=>({...p})),cats:[{id:'rent',name:'Pickup rent',amt:0}],name:'',u:0});
+let S={trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()},DB=null,B='',ready=false,got={},tab='home',mon=today().slice(0,7),live=false,A=null,raf=0,fu=false,Qs='',sy={},syncing=0,sty,WL=null;
+let MODE='',EID=null,XID=null,DP=null,UN=null;
+const K='tripcalc.v1',KA='tripcalc.active',KS='tripcalc.sync';
+const plan=id=>S.set.plans.find(p=>p.id===id)||S.set.plans[0];
 
-/* Fare rules */
-function calc(type,s0,e){
+/* Fare rules (rates come from Settings) */
+function calc(p,s0,e){
   const dur=e-s0;if(dur<1)return null;
-  let base,extra=0,dayM=0,nightM=0;
-  if(type==='sp'){base=660;dayM=Math.max(0,dur-60);extra=dayM*11}
-  else{
+  let base=p.base,extra=0,dayM=0,nightM=0;
+  if(p.night){
     const s=tod(s0);
-    if(isNight(s))base=600;
-    else if(s>1320&&s<1380)base=(e>s0+(1380-s))?600:420;
-    else base=420;
-    for(let i=60;i<dur;i++){if(isNight(tod(s0+i))){nightM++;extra+=10}else{dayM++;extra+=7}}
-  }
-  return{type,dur,base,extra,dayM,nightM,total:base+extra};
+    if(isNight(s))base=p.nb;
+    else if(s>1320&&s<1380)base=(e>s0+(1380-s))?p.nb:p.base;
+    for(let i=60;i<dur;i++){if(isNight(tod(s0+i))){nightM++;extra+=p.npm}else{dayM++;extra+=p.pm}}
+  }else{dayM=Math.max(0,dur-60);extra=dayM*p.pm}
+  return{type:p.id,pn:p.name,pm:p.pm,npm:p.npm,night:p.night,dur,base,extra,dayM,nightM,total:base+extra};
 }
-function lines(r,xc){
-  const R=(a,b)=>`<div class="rw"><span>${a}</span><span>${b}</span></div>`;
-  let h=R('First hour',money(r.base));
-  if(r.type==='sp'){if(r.dayM)h+=R(r.dayM+' min × 11',money(r.extra))}
-  else{if(r.dayM)h+=R(r.dayM+' day min × 7',money(r.dayM*7));if(r.nightM)h+=R(r.nightM+' night min × 10',money(r.nightM*10))}
-  if(xc)h+=R('Extra cost',money(xc));
-  return h;
+function rows(r,xc){
+  const o=[['First hour',money(r.base)]];
+  if(r.night){if(r.dayM)o.push([r.dayM+' day min × '+r.pm,money(r.dayM*r.pm)]);if(r.nightM)o.push([r.nightM+' night min × '+r.npm,money(r.nightM*r.npm)])}
+  else if(r.dayM)o.push([r.dayM+' min × '+r.pm,money(r.extra)]);
+  if(xc)o.push(['Extra cost',money(xc)]);
+  return o;
+}
+const lines=(r,xc)=>rows(r,xc).map(([a,b])=>`<div class="rw"><span>${a}</span><span>${b}</span></div>`).join('');
+const asR=t=>({base:t.base,extra:t.extra,dayM:t.dayM,nightM:t.nightM,pm:t.pm||(t.type==='sp'?11:7),npm:t.npm||10,night:t.night==null?t.type!=='sp':t.night});
+const pName=t=>t.pn||(t.type==='sp'?'Pickup special':'Pickup standard');
+function billT(t){
+  return ['TRIP BILL',(t.name?t.name+' · ':'')+t.id,t.date+', '+t.a+' – '+t.b+(t.next?' (+1d)':'')+' ('+t.dur+' min)',t.cust&&'Customer: '+t.cust,'Rate: '+pName(t),...rows(asR(t),t.xc).map(([a,b])=>a+': '+b),t.xd&&'Extra: '+t.xd,'TOTAL: '+money(t.total),t.paid===false?'Status: UNPAID':'Status: Paid'].filter(Boolean).join('\n');
+}
+function goal(){
+  const n=new Date(),cm=today().slice(0,7),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),left=dim-n.getDate()+1;
+  const cats=S.set.cats.reduce((s,c)=>s+(+c.amt||0),0),ex=S.exp.filter(x=>x.date.slice(0,7)===cm).reduce((s,x)=>s+x.amt,0);
+  const mt=S.trips.filter(t=>t.date.slice(0,7)===cm),earned=mt.reduce((s,t)=>s+t.total,0),td=mt.filter(t=>t.date===today()).reduce((s,t)=>s+t.total,0);
+  const need=cats+ex;
+  return{cats,ex,need,earned,td,left,dim,g:Math.max(0,need-(earned-td))/left};
 }
 
 /* Storage */
-const lsSave=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
-function lsLoad(){try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o)S=Object.assign(S,o)}catch(e){}}
+const lsSave=()=>lsSet(K,S);
+function lsLoad(){
+  try{const o=JSON.parse(localStorage.getItem(K)||'null');if(o)S=Object.assign(S,o)}catch(e){}
+  S.tomb=S.tomb||{};const d=dSet();S.set=Object.assign(d,S.set||{});
+}
 const saveA=()=>{try{A?localStorage.setItem(KA,JSON.stringify(A)):localStorage.removeItem(KA)}catch(e){}};
+const syncSoon=()=>{if(sy.tok&&!DB){clearTimeout(sty);sty=setTimeout(syncNow,2000)}};
+const dirty=()=>{S.dirty=1;lsSave();syncSoon()};
 async function put(kind,o){
+  o.u=Date.now();
   if(DB){try{await DB.collection(B+kind).doc(o.id).set(o)}catch(e){toast('Could not save, try again')}}
-  else{const a=S[kind],i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;lsSave();sched()}
+  else{const a=S[kind],i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;delete S.tomb[o.id];dirty();sched()}
+}
+async function saveSet(){
+  S.set.u=Date.now();
+  if(DB){try{await DB.collection(B+'meta').doc('set').set(S.set)}catch(e){toast('Could not save')}}
+  else dirty();
+  sched();
 }
 async function rm(kind,id){
-  if(DB){try{await DB.collection(B+kind).doc(id).delete()}catch(e){toast('Could not delete')}}
-  else{S[kind]=S[kind].filter(x=>x.id!==id);lsSave();sched()}
+  if(kind==='plans'||kind==='cats'){S.set[kind]=S.set[kind].filter(x=>x.id!==id);return saveSet()}
+  const o=S[kind].find(x=>x.id===id);
+  if(DB){try{await DB.collection(B+kind).doc(id).delete()}catch(e){toast('Could not delete');return}}
+  else{S[kind]=S[kind].filter(x=>x.id!==id);S.tomb[id]=Date.now();dirty();sched()}
+  toast('Deleted',()=>put(kind,o));
 }
 async function store(r,m,old){
-  const f={dur:r.dur,base:r.base,extra:r.extra,dayM:r.dayM,nightM:r.nightM,total:r.total+m.xc};
+  const f={pn:r.pn,pm:r.pm,npm:r.npm,night:r.night,dur:r.dur,base:r.base,extra:r.extra,dayM:r.dayM,nightM:r.nightM,total:r.total+m.xc};
   let t;
   if(old)t=Object.assign({},old,m,f);
   else{
@@ -210,18 +264,65 @@ async function store(r,m,old){
   await put('trips',t);return t;
 }
 
+/* Backup and sync */
+const pay=()=>({trips:S.trips,exp:S.exp,set:S.set,tomb:S.tomb,seq:S.seq});
+function merge(o){
+  let ch=false;const T=S.tomb;
+  for(const [id,ts] of Object.entries(o.tomb||{}))if((T[id]||0)<ts){T[id]=ts;ch=true}
+  for(const k of ['trips','exp']){
+    const m=new Map(S[k].map(x=>[x.id,x]));
+    for(const x of o[k]||[]){const y=m.get(x.id);if(!y||(x.u||0)>(y.u||0)){m.set(x.id,x);ch=true}}
+    const a=[...m.values()].filter(x=>!(T[x.id]>(x.u||0)));
+    if(a.length!==S[k].length)ch=true;S[k]=a;
+  }
+  if(o.set&&o.set.plans&&(o.set.u||0)>(S.set.u||0)){S.set=Object.assign(dSet(),o.set);ch=true}
+  if((o.seq||0)>S.seq){S.seq=o.seq;ch=true}
+  return ch;
+}
+function exportD(){
+  const b=new Blob([JSON.stringify(pay(),null,1)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='trip-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved');
+}
+async function restore(o){
+  if(DB){for(const k of ['trips','exp'])for(const x of o[k]||[])await put(k,x);if(o.set&&o.set.plans){S.set=Object.assign(dSet(),o.set);await saveSet()}}
+  else{merge(o);dirty();sched()}
+}
+const GH='https://api.github.com',GF='trip-calculator.json';
+const setSt=t=>setT($('st'),t);
+async function gh(path,opt){
+  const r=await fetch(GH+path,Object.assign({headers:{Authorization:'Bearer '+sy.tok,Accept:'application/vnd.github+json','Content-Type':'application/json'}},opt));
+  if(!r.ok)throw new Error(r.status);return r.json();
+}
+async function syncNow(){
+  if(!sy.tok||DB||syncing)return;syncing=1;
+  try{
+    if(!sy.gid){
+      const l=await gh('/gists?per_page=100'),g=l.find(x=>x.files&&x.files[GF]);
+      if(g)sy.gid=g.id;
+      else{const c=await gh('/gists',{method:'POST',body:JSON.stringify({description:'Trip Calculator data',public:false,files:{[GF]:{content:JSON.stringify(pay())}}})});sy.gid=c.id;S.dirty=0}
+      lsSet(KS,sy);
+    }
+    const g=await gh('/gists/'+sy.gid),f=g.files[GF],txt=f.truncated?await (await fetch(f.raw_url)).text():f.content;
+    if(merge(JSON.parse(txt||'{}')))sched();
+    if(S.dirty){await gh('/gists/'+sy.gid,{method:'PATCH',body:JSON.stringify({files:{[GF]:{content:JSON.stringify(pay())}}})});S.dirty=0}
+    lsSave();setSt('Synced '+nowT());
+  }catch(e){setSt(navigator.onLine?'Sync error':'Offline')}
+  syncing=0;
+}
+
 /* Live trip */
 const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+pad(m):pad(m))+':'+pad(s%60)};
 function tick(){
   if(!A)return;
-  const s0=Math.floor(A.S/6e4),nm=Math.floor(Date.now()/6e4),r=calc(A.type,s0,Math.max(nm,s0+1));
+  const s0=Math.floor(A.S/6e4),nm=Math.floor(Date.now()/6e4),p=plan(A.type),r=calc(p,s0,Math.max(nm,s0+1));
   const tot=money(r.total+(A.xc||0)),el=fmt(Math.max(0,Math.floor((Date.now()-A.S)/1000)));
   setT($('hrf'),tot);setT($('hrt'),el);
   if(!live)return;
   setT($('lf'),tot,1);setT($('lt'),el);setH($('lb'),lines(r,A.xc||0));
-  setT($('lbad'),A.type==='sp'?'Special rate':isNight(tod(nm))?'Night rate':'Day rate');
+  setT($('lbad'),p.night?(isNight(tod(nm))?'Night rate':'Day rate'):p.name);
   setT($('lnm'),(A.name||'Trip')+' · started '+tms(new Date(A.S)));
-  const b=$('lrs').children;b[0].classList.toggle('on',A.type!=='sp');b[1].classList.toggle('on',A.type==='sp');
+  setH($('lrs'),S.set.plans.map(x=>`<button data-act="rp" data-id="${esc(x.id)}" class="${x.id===A.type?'on':''}">${esc(x.name)}</button>`).join(''));
 }
 function syncX(){$('xi').value=A.xc||'';$('xdi').value=A.xd||''}
 function go(){
@@ -232,34 +333,46 @@ function go(){
 async function finish(){
   const r=ecur();if(!r){toast('The end must be after the start');return}
   const sd=new Date(r.s0*6e4),ed=new Date(r.e0*6e4);
-  const t=await store(r,{name:A.name,type:r.type,date:dts(sd),a:tms(sd),b:tms(ed),next:dts(sd)!==dts(ed),xc:A.xc||0,xd:A.xd||''});
+  const t=await store(r,{name:A.name,type:r.type,date:dts(sd),a:tms(sd),b:tms(ed),next:dts(sd)!==dts(ed),xc:A.xc||0,xd:A.xd||'',paid:paidV(),cust:$('f-c').value.trim()});
   A=null;saveA();live=false;vib();sched();MODE='';
-  openS(`<div class="ok">✓</div><h2>Trip saved</h2><div class="mu">${t.id} · ${t.dur} min</div><div class="bd"><div class="big">${money(t.total)}</div>${lines(r,t.xc)}</div><button class="btn pri" data-act="close">Done</button>`);
+  openS(`<div class="ok">✓</div><h2>Trip saved</h2><div class="mu">${t.id} · ${t.dur} min</div><div class="bd"><div class="big">${money(t.total)}</div>${lines(r,t.xc)}</div><div class="r2" style="margin-top:16px"><button class="btn" data-act="bill" data-id="${t.id}">Bill</button><button class="btn" data-act="close">Done</button></div>`);
+}
+async function wl(){
+  try{
+    if(A&&!WL&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}
+    else if(!A&&WL){WL.release();WL=null}
+  }catch(e){}
 }
 
 /* Sheets */
-let MODE='',EID=null,DP=null;
 const rate=()=>Q('input[name=rt]:checked').value;
-const seg=t=>`<label>Rate</label><div class="seg"><label><input type="radio" name="rt" value="st" ${t==='sp'?'':'checked'}><b>Standard</b><small>420 + 7/min</small></label><label><input type="radio" name="rt" value="sp" ${t==='sp'?'checked':''}><b>Special</b><small>660 + 11/min</small></label></div>`;
+const paidV=()=>Q('input[name=pd]:checked').value==='1';
+const seg=t=>`<label>Rate</label><div class="pl">${S.set.plans.map((p,i)=>`<label><input type="radio" name="rt" value="${esc(p.id)}" ${(t?p.id===t:i===0)?'checked':''}><b>${esc(p.name)}</b><small>${fR(p.base)} + ${fR(p.pm)}/min</small></label>`).join('')}</div>`;
+const payf=(c,p)=>`${fld('f-c','Customer (optional)','text','autocomplete="off" value="'+esc(c)+'"')}<label>Payment</label><div class="seg"><label><input type="radio" name="pd" value="1" ${p===false?'':'checked'}><b>Paid</b></label><label><input type="radio" name="pd" value="0" ${p===false?'checked':''}><b>Unpaid</b></label></div>`;
 const fld=(id,l,t,x)=>`<label for="${id}">${l}</label><input id="${id}" type="${t||'text'}" ${x||''}>`;
 const openS=h=>{$('pn').innerHTML=h;$('sheet').classList.add('on')};
 const closeS=()=>{MODE='';$('sheet').classList.remove('on')};
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 const sStart=()=>{MODE='';openS(`<h2>Start a trip</h2>${fld('f-nm','Trip name (optional)','text','placeholder="e.g. Airport run" autocomplete="off"')}${seg()}${fld('f-s','Start time','time','value="'+nowT()+'"')}<button class="btn" data-now="f-s" style="margin-top:8px;width:100%">Set to now</button><button class="btn pri" data-act="go">Start trip</button>`)};
-const sManual=t=>{MODE='man';EID=t?t.id:null;t=t||{};openS(`<h2>${EID?'Edit trip '+EID:'Add a past trip'}</h2>${fld('f-nm','Trip name','text','autocomplete="off" value="'+esc(t.name)+'"')}${seg(t.type)}${fld('f-d','Date','date','value="'+(t.date||today())+'"')}<div class="r2"><div>${fld('f-s','Start','time','value="'+(t.a||'')+'"')}</div><div>${fld('f-e','End','time','value="'+(t.b||'')+'"')}</div></div><div class="r2" style="margin-top:8px"><button class="btn" data-now="f-s">Start now</button><button class="btn" data-now="f-e">End now</button></div>${fld('f-x','Extra cost (MVR)','number','inputmode="decimal" min="0" value="'+(t.xc||'')+'"')}${fld('f-xd','Extra cost detail','text','value="'+esc(t.xd)+'"')}<div class="bd" id="mp"></div><button class="btn pri" data-act="msave">${EID?'Save changes':'Save trip'}</button>`);mprev()};
-const sEnd=()=>{MODE='end';openS(`<h2>End trip</h2><div class="r2"><div>${fld('f-s','Start','time','value="'+tms(new Date(A.S))+'"')}</div><div>${fld('f-e','End','time','value="'+nowT()+'"')}</div></div><button class="btn" data-now="f-e" style="margin-top:8px;width:100%">Set end to now</button>${seg(A.type)}<div class="bd" id="mp"></div><button class="btn pri" data-act="fsave">Save trip</button>`);mprev()};
-const sExp=()=>{MODE='';openS(`<h2>Add expense</h2>${fld('f-ed','Date','date','value="'+today()+'"')}${fld('f-el','Detail','text','placeholder="e.g. fuel, repairs" autocomplete="off"')}${fld('f-ea','Amount (MVR)','number','inputmode="decimal" min="0"')}<button class="btn pri" data-act="esave">Add expense</button>`)};
+const sManual=t=>{MODE='man';EID=t?t.id:null;t=t||{};openS(`<h2>${EID?'Edit trip '+EID:'Add a past trip'}</h2>${fld('f-nm','Trip name','text','autocomplete="off" value="'+esc(t.name)+'"')}${seg(t.type)}${fld('f-d','Date','date','value="'+(t.date||today())+'"')}<div class="r2"><div>${fld('f-s','Start','time','value="'+(t.a||'')+'"')}</div><div>${fld('f-e','End','time','value="'+(t.b||'')+'"')}</div></div><div class="r2" style="margin-top:8px"><button class="btn" data-now="f-s">Start now</button><button class="btn" data-now="f-e">End now</button></div>${fld('f-x','Extra cost (MVR)','number','inputmode="decimal" min="0" value="'+(t.xc||'')+'"')}${fld('f-xd','Extra cost detail','text','value="'+esc(t.xd)+'"')}${payf(t.cust,t.paid)}<div class="bd" id="mp"></div><button class="btn pri" data-act="msave">${EID?'Save changes':'Save trip'}</button>`);mprev()};
+const sEnd=()=>{MODE='end';openS(`<h2>End trip</h2><div class="r2"><div>${fld('f-s','Start','time','value="'+tms(new Date(A.S))+'"')}</div><div>${fld('f-e','End','time','value="'+nowT()+'"')}</div></div><button class="btn" data-now="f-e" style="margin-top:8px;width:100%">Set end to now</button>${seg(A.type)}${payf('',true)}<div class="bd" id="mp"></div><button class="btn pri" data-act="fsave">Save trip</button>`);mprev()};
+const sExp=x=>{MODE='';XID=x?x.id:null;x=x||{};openS(`<h2>${XID?'Edit expense':'Add expense'}</h2>${fld('f-ed','Date','date','value="'+(x.date||today())+'"')}${fld('f-el','Detail','text','placeholder="e.g. fuel, repairs" autocomplete="off" value="'+esc(x.label)+'"')}${fld('f-ea','Amount (MVR)','number','inputmode="decimal" min="0" value="'+(x.amt||'')+'"')}<button class="btn pri" data-act="esave">${XID?'Save changes':'Add expense'}</button>`)};
+const sBill=id=>{const t=S.trips.find(x=>x.id===id);if(!t)return;MODE='';openS(`<h2>Trip bill</h2><pre class="bill">${esc(billT(t))}</pre><div class="r2"><button class="btn" data-act="share" data-id="${esc(id)}">Share</button><button class="btn" data-act="copy" data-id="${esc(id)}">Copy</button></div><button class="btn pri" data-act="close">Done</button>`)};
+const sName=()=>{MODE='';openS(`<h2>Your name</h2>${fld('f-n','Name','text','autocomplete="off" value="'+esc(S.set.name)+'"')}<button class="btn pri" data-act="nsave">Save</button>`)};
+const sPlan=id=>{const p=S.set.plans.find(x=>x.id===id)||{veh:'Lorry',night:0},N=k=>p[k]==null?'':p[k];MODE='';XID=id||null;openS(`<h2>${id?'Edit rate plan':'New rate plan'}</h2>${fld('f-n','Plan name','text','placeholder="e.g. Lorry standard" value="'+esc(p.name)+'"')}<label>Vehicle</label><div class="seg"><label><input type="radio" name="vh" value="Pickup" ${p.veh==='Pickup'?'checked':''}><b>Pickup</b></label><label><input type="radio" name="vh" value="Lorry" ${p.veh!=='Pickup'?'checked':''}><b>Lorry</b></label></div><div class="r2"><div>${fld('f-b','First hour (MVR)','number','inputmode="decimal" value="'+N('base')+'"')}</div><div>${fld('f-m','Per minute after (MVR)','number','inputmode="decimal" value="'+N('pm')+'"')}</div></div><label>Night rules (first hour changes if the trip passes 23:00, night ends 6:00)</label><div class="seg"><label><input type="radio" name="ng" value="1" ${p.night?'checked':''}><b>On</b></label><label><input type="radio" name="ng" value="0" ${p.night?'':'checked'}><b>Off</b></label></div><div class="r2"><div>${fld('f-nb','Night first hour','number','inputmode="decimal" value="'+N('nb')+'"')}</div><div>${fld('f-nm2','Night per minute','number','inputmode="decimal" value="'+N('npm')+'"')}</div></div><button class="btn pri" data-act="psave">Save plan</button>`)};
+const sCat=id=>{const c=S.set.cats.find(x=>x.id===id)||{};MODE='';XID=id||null;openS(`<h2>${id?'Edit cost':'Add monthly cost'}</h2>${fld('f-n','Name','text','placeholder="e.g. Phone bill" value="'+esc(c.name)+'"')}${fld('f-a','Monthly amount (MVR)','number','inputmode="decimal" value="'+(c.amt==null?'':c.amt)+'"')}<p class="mu">These are spread over the month to set your daily goal.</p><button class="btn pri" data-act="csave">Save</button>`)};
+const sSync=()=>{MODE='';openS(DB?`<h2>Sync</h2><p class="mu">This version syncs through your Claude account on every device where you are signed in.</p><button class="btn pri" data-act="close">OK</button>`:`<h2>Sync between phones</h2><p class="mu">Your data is kept in a private GitHub gist. Create a token at github.com/settings/tokens (classic) with only the “gist” permission, then enter the same token on each phone.</p>${fld('f-t','GitHub token','password','autocomplete="off" value="'+esc(sy.tok||'')+'"')}<button class="btn pri" data-act="tsave">${sy.tok?'Update and sync now':'Connect and sync'}</button>${sy.tok?'<button class="btn" style="width:100%;margin-top:10px" data-act="toff">Turn sync off</button>':''}`)};
 const sInst=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);openS(`<h2>Add to your phone</h2><p class="mu">${ios?'In Safari, tap the Share button, then “Add to Home Screen”.':'In Chrome, tap the ⋮ menu, then “Add to Home screen” or “Install app”.'}</p><p class="mu">It then opens from your home screen like an app, and your trips stay saved.</p><button class="btn pri" data-act="close">Got it</button>`)};
 function mcur(){
   const d=$('f-d').value,a=$('f-s').value,b=$('f-e').value;if(!d||!a||!b)return null;
   const s0=mins(d,a);let e=mins(d,b),next=false;if(e<s0){e+=1440;next=true}
-  const r=calc(rate(),s0,e);return r&&Object.assign(r,{date:d,a,b,next});
+  const r=calc(plan(rate()),s0,e);return r&&Object.assign(r,{date:d,a,b,next});
 }
 function ecur(){
   const a=$('f-s').value,b=$('f-e').value;if(!a||!b)return null;
   const s0=Math.floor(new Date(dts(new Date(A.S))+'T'+a+':00').getTime()/6e4);
   let e0=Math.floor(new Date(dts(new Date(A.S))+'T'+b+':00').getTime()/6e4);if(e0<s0)e0+=1440;if(e0===s0)e0++;
-  const r=calc(rate(),s0,e0);return r&&Object.assign(r,{s0,e0});
+  const r=calc(plan(rate()),s0,e0);return r&&Object.assign(r,{s0,e0});
 }
 function mprev(){
   if(!$('mp'))return;
@@ -269,60 +382,101 @@ function mprev(){
 async function msave(){
   const r=mcur();if(!r){toast('Enter a start and end time');return}
   const old=EID&&S.trips.find(t=>t.id===EID);
-  const t=await store(r,{name:$('f-nm').value.trim(),type:r.type,date:r.date,a:r.a,b:r.b,next:r.next,xc:Math.max(0,parseFloat($('f-x').value)||0),xd:$('f-xd').value.trim()},old);
+  const t=await store(r,{name:$('f-nm').value.trim(),type:r.type,date:r.date,a:r.a,b:r.b,next:r.next,xc:Math.max(0,parseFloat($('f-x').value)||0),xd:$('f-xd').value.trim(),paid:paidV(),cust:$('f-c').value.trim()},old);
   closeS();toast(old?'Changes saved':'Saved '+t.id);
 }
 async function esave(){
   const amt=parseFloat($('f-ea').value),date=$('f-ed').value;
   if(!(amt>0)||!date){toast('Enter a date and amount');return}
-  await put('exp',{id:'e'+Date.now(),date,label:$('f-el').value.trim(),amt});closeS();toast('Expense added');
+  await put('exp',{id:XID||'e'+Date.now(),date,label:$('f-el').value.trim(),amt});closeS();toast(XID?'Changes saved':'Expense added');
 }
-let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2400)}
+function psave(){
+  const n=$('f-n').value.trim(),base=+$('f-b').value,pm=+$('f-m').value,ng=Q('input[name=ng]:checked').value==='1';
+  if(!n||!(base>0)||!(pm>0)){toast('Enter a name, first hour and per-minute price');return}
+  const o={id:XID||'p'+Date.now(),name:n,veh:Q('input[name=vh]:checked').value,base,pm,night:ng?1:0,nb:+$('f-nb').value||0,npm:+$('f-nm2').value||0};
+  if(ng&&!(o.nb>0&&o.npm>0)){toast('Enter the night prices or turn night rules off');return}
+  const a=S.set.plans,i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;
+  saveSet();closeS();
+}
+function csave(){
+  const n=$('f-n').value.trim(),a=+$('f-a').value;
+  if(!n||$('f-a').value===''||!(a>=0)){toast('Enter a name and amount');return}
+  const o={id:XID||'c'+Date.now(),name:n,amt:a},l=S.set.cats,i=l.findIndex(x=>x.id===o.id);if(i<0)l.push(o);else l[i]=o;
+  saveSet();closeS();
+}
+const copyT=x=>{try{navigator.clipboard.writeText(x).then(()=>toast('Copied'),()=>toast('Could not copy'))}catch(e){toast('Could not copy')}};
+let tt;function toast(m,u){const e=$('toast');UN=u||null;e.innerHTML=esc(m)+(u?'<button data-act="undo">Undo</button>':'');e.classList.toggle('act',!!u);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),u?6000:2400)}
 
 /* Paint (batched, so it never stutters) */
 const sched=()=>{if(!raf)raf=requestAnimationFrame(paint)};
 const cmp=(a,b)=>(b.date+b.a+b.id).localeCompare(a.date+a.a+a.id);
 const agg=l=>({n:l.length,min:l.reduce((s,t)=>s+t.dur,0),inc:l.reduce((s,t)=>s+t.total,0),xc:l.reduce((s,t)=>s+(t.xc||0),0)});
 const inM=x=>x.date.slice(0,7)===mon;
+const hit=t=>[t.name,t.id,t.cust,t.xd,t.date,t.pn].join(' ').toLowerCase().includes(Qs);
 const v=x=>ready?x:'–';
-const mini=t=>`<div class="card"><div class="rw"><b>${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu">${esc(t.date)} · ${esc(t.a)}–${esc(t.b)} · ${t.dur} min</div></div>`;
-const tcard=t=>`<div class="card"><div class="rw"><b>${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu">${esc(t.id)} · ${esc(t.date)} · ${esc(t.a)}–${esc(t.b)}${t.next?' (+1d)':''} · ${t.dur} min${t.type==='sp'?' · Special':''}</div>${t.xc?`<div class="mu">Extra ${money(t.xc)}${t.xd?' · '+esc(t.xd):''}</div>`:''}<div class="ar"><button class="del e" data-act="edit" data-id="${esc(t.id)}">Edit</button><button class="del" data-k="trips" data-id="${esc(t.id)}">Delete</button></div></div>`;
+const mini=t=>`<div class="card"><div class="rw"><b>${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu">${esc(t.date)} · ${esc(t.a)}–${esc(t.b)} · ${t.dur} min${t.paid===false?' · Unpaid':''}</div></div>`;
+const tcard=t=>`<div class="card"><div class="rw"><b>${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu">${esc(t.id)} · ${esc(t.date)} · ${esc(t.a)}–${esc(t.b)}${t.next?' (+1d)':''} · ${t.dur} min · ${esc(pName(t))}</div>${t.cust?`<div class="mu">Customer: ${esc(t.cust)}</div>`:''}${t.xc?`<div class="mu">Extra ${money(t.xc)}${t.xd?' · '+esc(t.xd):''}</div>`:''}<div class="ar">${t.paid===false?`<span class="bdg">Unpaid</span><button class="del e" data-act="paid" data-id="${esc(t.id)}">Mark paid</button>`:''}<button class="del e" data-act="edit" data-id="${esc(t.id)}">Edit</button><button class="del e" data-act="bill" data-id="${esc(t.id)}">Bill</button><button class="del" data-k="trips" data-id="${esc(t.id)}">Delete</button></div></div>`;
+const bts=(a,k,id,del)=>`<div class="ar"><button class="del e" data-act="${a}" data-id="${esc(id)}">Edit</button>${del?`<button class="del" data-k="${k}" data-id="${esc(id)}">Delete</button>`:''}</div>`;
 function paint(){
   raf=0;
   document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+tab));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===tab));
   $('live').classList.toggle('on',!!A&&live);
-  const h=new Date().getHours(),cm=today().slice(0,7);
-  setT($('gr'),h<12?'Good morning':h<18?'Good afternoon':'Good evening');
+  const h=new Date().getHours(),nm=S.set.name;
+  setT($('gr'),(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(nm?', '+nm:''));
   setT($('hd'),new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long'}));
   $('hs').hidden=!!A;$('hr').hidden=!A;$('ic').hidden=SA;
-  const all=[...S.trips].sort(cmp),td=agg(S.trips.filter(t=>t.date===today()));
-  const cmT=agg(S.trips.filter(t=>t.date.slice(0,7)===cm)),cmE=S.exp.filter(x=>x.date.slice(0,7)===cm).reduce((s,x)=>s+x.amt,0);
-  setT($('t1'),v(td.n));setT($('t2'),v(money(td.inc)));setT($('t3'),v(money(cmT.inc-cmE)));
+  const all=[...S.trips].sort(cmp),td=agg(S.trips.filter(t=>t.date===today())),g=goal();
+  const owed=S.trips.filter(t=>t.paid===false),ow=owed.reduce((s,t)=>s+t.total,0);
+  setT($('t1'),v(td.n));setT($('t2'),v(money(td.inc)));setT($('t3'),v(money(g.earned-g.ex)));
+  setT($('gv'),money(g.g));
+  $('gb').style.width=(g.g>0?Math.min(100,g.td/g.g*100):g.need>0?100:0)+'%';
+  setT($('gt'),g.need<=0?'Set your pickup rent and costs in Settings':g.g<=0?'Month target reached 🎉':g.td>=g.g?'Goal reached 🎉':money(g.g-g.td)+' to go · earned '+money(g.td)+' today');
+  setT($('gm'),g.need>0?`Month: ${money(g.earned)} of ${money(g.need)} needed · ${g.left} day${g.left>1?'s':''} left`:'');
+  $('ow').hidden=!owed.length;setT($('owt'),money(ow)+' · '+owed.length+' unpaid trip'+(owed.length>1?'s':''));
+  setH($('hw'),'<h3>How fares work</h3>'+S.set.plans.map((p,i)=>`<div class="gd"><i class="${i%3===1?'n':i%3===2?'s':''}"></i><div><b>${esc(p.name)}:</b> ${fR(p.base)} for the first hour (even for 1 minute), then ${fR(p.pm)} per minute.${p.night?` Night rules: start after 22:01 and pass 23:00 and the first hour is ${fR(p.nb)}; each minute after 23:00 is ${fR(p.npm)} until 6:00.`:''}</div></div>`).join(''));
   setH($('recent'),!ready?'<div class="empty">Loading…</div>':all.length?all.slice(0,3).map(mini).join(''):'<div class="empty">No trips yet. Tap Start trip to begin.</div>');
   const ml=new Date(+mon.slice(0,4),+mon.slice(5)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   setT($('ml1'),ml);setT($('ml2'),ml);
-  const mt=S.trips.filter(inM).sort(cmp),es=S.exp.filter(inM).sort((a,b)=>b.date.localeCompare(a.date)),m=agg(mt),ex=es.reduce((s,x)=>s+x.amt,0);
-  setT($('ts'),`${m.n} trips · ${m.min.toLocaleString('en-US')} min · ${money(m.inc)}`);
-  setH($('tl'),!ready?'<div class="empty">Loading…</div>':mt.length?mt.map(tcard).join(''):'<div class="empty">No trips this month.</div>');
+  const mt=S.trips.filter(inM),es=S.exp.filter(inM).sort((a,b)=>b.date.localeCompare(a.date)),m=agg(mt),ex=es.reduce((s,x)=>s+x.amt,0);
+  const list=S.trips.filter(t=>(Qs?hit(t):inM(t))&&(!fu||t.paid===false)).sort(cmp);
+  $('fub').classList.toggle('on',fu);
+  setT($('ts'),Qs?list.length+' matching trips':`${m.n} trips · ${m.min.toLocaleString('en-US')} min · ${money(m.inc)}`);
+  setH($('tl'),!ready?'<div class="empty">Loading…</div>':list.length?list.map(tcard).join(''):'<div class="empty">No trips found.</div>');
   const T=(l,b,x)=>`<div class="tile"${x?' style="grid-column:1/-1"':''}><span>${l}</span><b${x?' style="font-size:28px;color:var(--ac)"':''}>${b}</b></div>`;
-  setH($('ms'),T('Monthly profit',money(m.inc-ex),1)+T('Trips',m.n)+T('Trip minutes',m.min.toLocaleString('en-US'))+T('Income',money(m.inc))+T('Expenses',money(ex))+T('Extra costs (in income)',money(m.xc),1));
-  setH($('xl'),es.length?es.map(x=>`<div class="card"><div class="rw"><b>${esc(x.label||'Expense')}</b><b>${money(x.amt)}</b></div><div class="mu">${esc(x.date)}</div><button class="del" data-k="exp" data-id="${esc(x.id)}">Delete</button></div>`).join(''):'<div class="empty">No expenses this month.</div>');
+  setH($('ms'),T('Monthly profit',money(m.inc-ex),1)+T('Trips',m.n)+T('Trip minutes',m.min.toLocaleString('en-US'))+T('Income',money(m.inc))+T('Expenses',money(ex))+T('Extra costs (in income)',money(m.xc),1)+T('Unpaid, all trips',money(ow),1));
+  setH($('xl'),es.length?es.map(x=>`<div class="card"><div class="rw"><b>${esc(x.label||'Expense')}</b><b>${money(x.amt)}</b></div><div class="mu">${esc(x.date)}</div><div class="ar"><button class="del e" data-act="eedit" data-id="${esc(x.id)}">Edit</button><button class="del" data-k="exp" data-id="${esc(x.id)}">Delete</button></div></div>`).join(''):'<div class="empty">No expenses this month.</div>');
+  setT($('sn'),S.set.name||'Not set');
+  setH($('spl'),S.set.plans.map(p=>`<div class="card"><div class="rw"><b>${esc(p.name)}</b><span class="mu">${esc(p.veh)}</span></div><div class="mu">${fR(p.base)} first hour · ${fR(p.pm)}/min${p.night?` · night ${fR(p.nb)} + ${fR(p.npm)}/min`:''}</div>${bts('pedit','plans',p.id,p.id!=='st')}</div>`).join(''));
+  setT($('sct'),g.cats?`Total ${money(g.cats)} a month, about ${money(g.cats/g.dim)} a day.`:'Add your pickup rent and other monthly costs to get a daily goal.');
+  setH($('scl'),S.set.cats.map(c=>`<div class="card"><div class="rw"><b>${esc(c.name)}</b><b>${money(c.amt)}</b></div>${bts('cedit','cats',c.id,c.id!=='rent')}</div>`).join(''));
+  setT($('sst'),DB?'Synced through your Claude account':sy.tok?'GitHub sync is on':'Sync is off');
+  wl();
 }
 
 /* Events */
-const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=>t.id===id))},msave,exp:sExp,esave,close:closeS,end:sEnd,fsave:finish,
+const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=>t.id===id))},msave,exp(){sExp()},eedit(id){sExp(S.exp.find(x=>x.id===id))},esave,close:closeS,end:sEnd,fsave:finish,
+  bill:sBill,share:async id=>{const x=billT(S.trips.find(t=>t.id===id));try{if(!navigator.share)throw 0;await navigator.share({title:'Trip bill',text:x})}catch(e){if(!(e&&e.name==='AbortError'))copyT(x)}},
+  copy(id){copyT(billT(S.trips.find(t=>t.id===id)))},
+  paid(id){put('trips',Object.assign({},S.trips.find(t=>t.id===id),{paid:true}))},
+  undo(){const f=UN;UN=null;$('toast').classList.remove('on');f&&f()},
+  fu(){fu=!fu;sched()},owed(){fu=true;tab='trips';sched();scrollTo(0,0)},
+  name:sName,nsave(){S.set.name=$('f-n').value.trim();saveSet();closeS()},
+  padd(){sPlan()},pedit:sPlan,psave,cadd(){sCat()},cedit:sCat,csave,
+  bk:exportD,imp(){$('imp').click()},sync:sSync,
+  tsave(){const t=$('f-t').value.trim();if(!t){toast('Paste your token');return}sy={tok:t,gid:sy.tok===t?sy.gid:''};lsSet(KS,sy);S.dirty=1;closeS();toast('Syncing…');sched();syncNow()},
+  toff(){sy={};lsSet(KS,sy);closeS();setSt('This device');sched()},
   install(){if(DP){DP.prompt();DP=null}else sInst()},
   open(){live=true;sched();tick()},min(){live=false;sched()},
-  cancel(){const b=$('cx');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to discard trip';setTimeout(()=>{b.classList.remove('arm');b.textContent='Cancel trip'},3000)}else{b.classList.remove('arm');b.textContent='Cancel trip';A=null;saveA();live=false;vib();sched();toast('Trip cancelled')}},
-  rst(){A.type='st';saveA();tick()},rsp(){A.type='sp';saveA();tick()}};
+  rp(id){A.type=id;saveA();tick()},
+  cancel(){const b=$('cx');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to discard trip';setTimeout(()=>{b.classList.remove('arm');b.textContent='Cancel trip'},3000)}else{b.classList.remove('arm');b.textContent='Cancel trip';A=null;saveA();live=false;vib();sched();toast('Trip cancelled')}}};
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,.bk');if(!b)return;const d=b.dataset;
   if(b.classList.contains('bk'))closeS();
   else if(d.go){tab=d.go;sched();scrollTo(0,0)}
   else if(d.m){const x=new Date(+mon.slice(0,4),+mon.slice(5)-1+(+d.m),1);mon=dts(x).slice(0,7);sched()}
   else if(d.now){$(d.now).value=nowT();mprev()}
-  else if(d.act){acts[d.act](d.id)}
+  else if(d.act){acts[d.act]&&acts[d.act](d.id)}
   else if(b.classList.contains('del')){
     if(b.classList.contains('arm'))rm(d.k,d.id);
     else{b.classList.add('arm');b.textContent='Tap again to delete';setTimeout(()=>{b.classList.remove('arm');b.textContent='Delete'},3000)}
@@ -331,18 +485,25 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
   const i=e.target.id;
   if((i==='xi'||i==='xdi')&&A){A.xc=Math.max(0,parseFloat($('xi').value)||0);A.xd=$('xdi').value;saveA();tick()}
+  else if(i==='q'){Qs=e.target.value.trim().toLowerCase();sched()}
   else if(i&&i.startsWith('f-'))mprev();
 });
 document.addEventListener('change',e=>{if(e.target.name==='rt')mprev()});
-document.addEventListener('visibilitychange',()=>{tick();sched()});
+document.addEventListener('visibilitychange',()=>{tick();sched();wl();if(document.visibilityState==='visible')syncNow()});
+$('imp').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{await restore(JSON.parse(await f.text()));toast('Backup restored')}catch(x){toast('That file could not be read')}
+});
 
 /* Start */
 try{A=JSON.parse(localStorage.getItem(KA)||'null')}catch(e){}
+try{sy=JSON.parse(localStorage.getItem(KS)||'{}')||{}}catch(e){}
 if(A){live=true;syncX()}
 const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(tick,1000);
+setInterval(()=>{if(document.visibilityState==='visible')syncNow()},60000);
 const chk=()=>{ready=!!(got.t&&got.e);sched()};
 (async()=>{
   let ok=false;
@@ -358,8 +519,9 @@ const chk=()=>{ready=!!(got.t&&got.e);sched()};
     DB.collection(B+'trips').onSnapshot(s=>{S.trips=s.docs.map(d=>d.data());got.t=1;chk()});
     DB.collection(B+'exp').onSnapshot(s=>{S.exp=s.docs.map(d=>d.data());got.e=1;chk()});
     DB.collection(B+'meta').doc('c').onSnapshot(s=>{S.seq=s.exists?(s.data().seq||0):0});
-    setT($('st'),'Synced');
-  }else{lsLoad();ready=true;setT($('st'),'This device')}
+    DB.collection(B+'meta').doc('set').onSnapshot(s=>{if(s.exists)S.set=Object.assign(dSet(),s.data());sched()});
+    setSt('Synced');
+  }else{lsLoad();ready=true;setSt(sy.tok?'Syncing…':'This device');syncNow()}
   sched();tick();
 })();
 sched();
