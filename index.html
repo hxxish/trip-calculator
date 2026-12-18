@@ -258,8 +258,7 @@ function mcur(){
 function ecur(){
   const a=$('f-s').value,b=$('f-e').value;if(!a||!b)return null;
   const s0=Math.floor(new Date(dts(new Date(A.S))+'T'+a+':00').getTime()/6e4);
-  let e=new Date(today()+'T'+b+':00').getTime();if(e>Date.now())e-=864e5;
-  let e0=Math.floor(e/6e4);if(e0===s0)e0++;
+  let e0=Math.floor(new Date(dts(new Date(A.S))+'T'+b+':00').getTime()/6e4);if(e0<s0)e0+=1440;if(e0===s0)e0++;
   const r=calc(rate(),s0,e0);return r&&Object.assign(r,{s0,e0});
 }
 function mprev(){
