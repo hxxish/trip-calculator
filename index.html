@@ -600,7 +600,7 @@ async function qpoll(){
       if(is&&!was){const label=QVEH.type+' '+QVEH.code+' was called';qaddHistory(label);toast('Your vehicle has been called');if(QALERT)await qnotify('Port Authority: vehicle called',label+'.');}
       else if(pos!==oldPos){const label=pos===null?QVEH.type+' '+QVEH.code+' left the queue':pos==='CALLED'?QVEH.type+' '+QVEH.code+' was called':'Position changed to #'+pos+' · '+QVEH.type+' '+QVEH.code;qaddHistory(label);if(oldPos!==null&&oldPos!=='CALLED'&&pos!==null&&pos!=='CALLED'&&QPOSALERT)await qnotify('Queue position changed',QVEH.type+' '+QVEH.code+' is now #'+pos+'.');}
     }else if(QVEH.code&&pos!==null){
-      const alreadyStarted=QHISTORY.some(h=>h.label.startsWith('Tracking started ·')&&h.vehicle===vehicleKey);
+      const alreadyStarted=QHISTORY.some(h=>h.label.startsWith('Tracking started ·'));
       if(!alreadyStarted)qaddHistory('Tracking started · '+(pos==='CALLED'?'Called':'Position #'+pos),vehicleKey);
     }
     QPREVCALLED=is;QPREVPOS=pos;QLASTSTATE={vehicle:vehicleKey,called:is,position:pos};
