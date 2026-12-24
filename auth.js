@@ -151,10 +151,11 @@
     try {
       pendingWrites=[];try{pendingWrites=JSON.parse(localStorage.getItem('tripcalc.pending.'+u.id)||'[]');}catch(e){}
       await flushPending(u.id);
+      if(pendingWrites.length){const local=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');if(local){await finish(u,Object.assign(blank(),local),false);setSt('Offline · pending sync');return;}throw new Error('Some changes are still waiting to sync.');}
       const rows=await getRows(u.id);
       if(rows.length){const s=fromRows(rows);s.__cloudLoaded=true;await finish(u,s,false);return;}
       let cached=null;try{cached=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');}catch(e){}
-      if(cached&&hasLegacy(cached)){await finish(u,Object.assign(blank(),cached),false);return;}
+      if(cached&&(hasLegacy(cached)||pendingWrites.length)){await finish(u,Object.assign(blank(),cached),false);return;}
       const legacy={trips:[...(S.trips||[])],exp:[...(S.exp||[])],seq:S.seq||0,tomb:S.tomb||{},dirty:0,set:JSON.parse(JSON.stringify(S.set||dSet()))};
       if(hasLegacy(legacy)){pendingUser=u;pendingLegacy=legacy;loadingUid=null;show('migrate');return;}
       await finish(u,blank(),false);
