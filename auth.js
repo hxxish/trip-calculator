@@ -236,10 +236,11 @@
   document.addEventListener('click',async e=>{
     const b=e.target.closest('[data-auth-action]');if(!b)return;
     const a=b.dataset.authAction;
-    if(a==='tab-code'){tab='code';otpEmail='';show('login');}
-    else if(a==='tab-password'){tab='password';otpEmail='';show('login');}
+    if(a==='open-signup'){otpEmail='';show('signup');}
+    else if(a==='back-login'){otpEmail='';show('login');}
+    else if(a==='open-set-password'){show('set-password');}
+    else if(a==='cancel-password'){showApp();accountCard();}
     else if(a==='google')await google();
-    else if(a==='send-otp')await sendOtp();
     else if(a==='resend-otp'){const em=otpEmail;if(!em)return; say('Sending another code…');const {error}=await client.auth.resend({type:'signup',email:em});if(error)say(error.message,true);else say('A new verification code has been sent.');}
     else if(a==='verify-otp')await verifyOtp();
     else if(a==='password-login')await passwordLogin();
