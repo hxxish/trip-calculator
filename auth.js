@@ -55,7 +55,7 @@
   function blank() { return {trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()}; }
   function hasLegacy(p) {
     return !!(p && ((p.trips||[]).length || (p.exp||[]).length || p.set?.name || p.set?.veh ||
-      (p.set?.plans||[]).length>2 || (p.set?.cats||[]).some(x=>x.id!=='rent'||(+x.amt||0)!==0)));
+      (p.set?.plans||[]).length>2 || (p.set?.cats||[]).some(x=>x.id!=='rent'||(+x.amt||0)!==0) || !!A));
   }
   function fromRows(rows) {
     const s=blank();
