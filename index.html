@@ -259,11 +259,13 @@ let MODE='',EID=null,XID=null,DP=null,UN=null,TH='auto',AU=null,fails=0,lastHide
 
 const KQ='tripcalc.portqueue.vehicle';
 let QD=null, QTYPE='Lorry', QVEH={type:'',code:''}, QSTATUS='Connecting…', QUPDATED=null, QBUSY=false, QALERT=false, QPOSALERT=false, QPREVCALLED=false, QPREVPOS=null, QERROR='';
-const KQH='tripcalc.portqueue.history',KQPA='tripcalc.portqueue.position-alerts',KQCA='tripcalc.portqueue.call-alerts';
-let QHISTORY=[];
+const KQH='tripcalc.portqueue.history',KQPA='tripcalc.portqueue.position-alerts',KQCA='tripcalc.portqueue.call-alerts',KQSTATE='tripcalc.portqueue.last-state';
+let QHISTORY=[], QLASTSTATE=null;
 try{QHISTORY=JSON.parse(localStorage.getItem(KQH)||'[]')}catch(e){QHISTORY=[]}
 try{QPOSALERT=localStorage.getItem(KQPA)==='1';QALERT=localStorage.getItem(KQCA)==='1'}catch(e){}
 try{QVEH=JSON.parse(localStorage.getItem(KQ)||'null')||QVEH}catch(e){}
+try{QLASTSTATE=JSON.parse(localStorage.getItem(KQSTATE)||'null')}catch(e){QLASTSTATE=null}
+if(QLASTSTATE&&QLASTSTATE.vehicle===QVEH.type+'|'+qnorm(QVEH.code)){QPREVCALLED=!!QLASTSTATE.called;QPREVPOS=QLASTSTATE.position}
 let K='tripcalc.v1',KA='tripcalc.active';const KS='tripcalc.sync',KT='tripcalc.theme',KL='tripcalc.auth';
 const plan=id=>S.set.plans.find(p=>p.id===id)||S.set.plans[0];
 
@@ -589,20 +591,30 @@ async function qpoll(){
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();
     if(j.errors||!j.data||!Array.isArray(j.data.lorries)||!Array.isArray(j.data.pickups)||!Array.isArray(j.data.called))throw new Error('Unexpected queue response');
-    const hadData=!!QD,was=QPREVCALLED,oldPos=QPREVPOS;QD=j.data;QERROR='';QSTATUS='Live';QUPDATED=new Date();
+    const vehicleKey=QVEH.type+'|'+qnorm(QVEH.code);
+    const sameVehicle=!!QLASTSTATE&&QLASTSTATE.vehicle===vehicleKey;
+    const was=sameVehicle?!!QLASTSTATE.called:false,oldPos=sameVehicle?QLASTSTATE.position:null;
+    QD=j.data;QERROR='';QSTATUS='Live';QUPDATED=new Date();
     const is=qcalled(),list=qrows(QVEH.type),idx=list.findIndex(x=>qnorm(x.short_code)===qnorm(QVEH.code)),pos=is?'CALLED':idx>=0?idx+1:null;
-    if(QVEH.code&&hadData){
+    if(QVEH.code&&sameVehicle){
       if(is&&!was){const label=QVEH.type+' '+QVEH.code+' was called';qaddHistory(label);toast('Your vehicle has been called');if(QALERT)await qnotify('Port Authority: vehicle called',label+'.');}
       else if(pos!==oldPos){const label=pos===null?QVEH.type+' '+QVEH.code+' left the queue':pos==='CALLED'?QVEH.type+' '+QVEH.code+' was called':'Position changed to #'+pos+' · '+QVEH.type+' '+QVEH.code;qaddHistory(label);if(oldPos!==null&&oldPos!=='CALLED'&&pos!==null&&pos!=='CALLED'&&QPOSALERT)await qnotify('Queue position changed',QVEH.type+' '+QVEH.code+' is now #'+pos+'.');}
-    }else if(QVEH.code&&pos!==null){qaddHistory('Tracking started · '+(pos==='CALLED'?'Called':'Position #'+pos));}
-    QPREVCALLED=is;QPREVPOS=pos;qrender();
+    }else if(QVEH.code&&pos!==null){
+      const alreadyStarted=QHISTORY.some(h=>h.label.startsWith('Tracking started ·')&&h.vehicle===vehicleKey);
+      if(!alreadyStarted)qaddHistory('Tracking started · '+(pos==='CALLED'?'Called':'Position #'+pos),vehicleKey);
+    }
+    QPREVCALLED=is;QPREVPOS=pos;QLASTSTATE={vehicle:vehicleKey,called:is,position:pos};
+    try{localStorage.setItem(KQSTATE,JSON.stringify(QLASTSTATE))}catch(e){}
+    qrender();
   }catch(e){QSTATUS='Connection issue';QERROR=e&&e.message?e.message:'Could not load queue';qrender()}
   finally{QBUSY=false}
 }
 function qsave(){
   const type=$('qtype').value,code=$('qcode').value.trim();
   if(!code){toast('Enter your vehicle number');return}
-  QVEH={type,code};QPREVCALLED=qcalled();QPREVPOS=null;QHISTORY=[];try{localStorage.setItem(KQH,'[]')}catch(e){}
+  const changed=type!==QVEH.type||qnorm(code)!==qnorm(QVEH.code);
+  QVEH={type,code};
+  if(changed){QPREVCALLED=false;QPREVPOS=null;QLASTSTATE=null;QHISTORY=[];try{localStorage.setItem(KQH,'[]');localStorage.removeItem(KQSTATE)}catch(e){}}
   try{localStorage.setItem(KQ,JSON.stringify(QVEH))}catch(e){}
   qrender();qpoll();toast('Vehicle tracking saved');
 }
@@ -610,7 +622,7 @@ async function qrequestAlerts(){if(!('Notification'in window)){toast('Notificati
 async function qnotify(title,body){if(!('Notification'in window)||Notification.permission!=='granted')return;try{if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;if(reg&&reg.showNotification){await reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'trip-queue-alert',renotify:true});return}}new Notification(title,{body,icon:'icon-192.png'})}catch(e){console.warn('Queue notification failed',e)}}
 async function qalerts(){if(QALERT){QALERT=false;try{localStorage.setItem(KQCA,'0')}catch(e){}qrender();toast('Call alerts off');return}if(await qrequestAlerts()){QALERT=true;try{localStorage.setItem(KQCA,'1')}catch(e){}qrender();toast('Call alerts enabled')}}
 async function qposalerts(){if(QPOSALERT){QPOSALERT=false;try{localStorage.setItem(KQPA,'0')}catch(e){}qrender();toast('Position alerts off');return}if(await qrequestAlerts()){QPOSALERT=true;try{localStorage.setItem(KQPA,'1')}catch(e){}qrender();toast('Position change alerts enabled')}}
-function qaddHistory(label){QHISTORY.unshift({label,at:Date.now()});QHISTORY=QHISTORY.slice(0,100);try{localStorage.setItem(KQH,JSON.stringify(QHISTORY))}catch(e){}}
+function qaddHistory(label,vehicle){const latest=QHISTORY[0];if(label.startsWith('Tracking started ·')&&QHISTORY.some(h=>h.label.startsWith('Tracking started ·')&&h.vehicle===vehicle))return; if(latest&&latest.label===label&&Date.now()-latest.at<30000)return;QHISTORY.unshift({label,at:Date.now(),...(vehicle?{vehicle}:{})});QHISTORY=QHISTORY.slice(0,100);try{localStorage.setItem(KQH,JSON.stringify(QHISTORY))}catch(e){}}
 function qclearhistory(){QHISTORY=[];try{localStorage.setItem(KQH,'[]')}catch(e){}qrender();toast('Queue history cleared')}
 /* Paint (batched, so it never stutters) */
 const sched=()=>{if(!raf)raf=requestAnimationFrame(paint)};
