@@ -134,7 +134,7 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 .qslot{font-size:12px;color:var(--mu);text-align:right}
 .qcalled{color:var(--bad);font-size:11px;font-weight:800}
 .qtabs{display:flex;gap:8px;margin:12px 0}
-.qtabs button{flex:1}
+.qtabs button{flex:1;min-height:48px;padding:13px 16px;font-weight:750;font-size:14px}
 .qmine{background:var(--soft);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
 .qmine.called{border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 .qempty{padding:18px;text-align:center;color:var(--mu)}
@@ -154,6 +154,7 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 </div>
 <div class="tiles"><div class="tile"><span>Trips today</span><b id="t1">–</b></div><div class="tile"><span>Earned today</span><b id="t2">–</b></div><div class="tile"><span>Month profit</span><b id="t3">–</b></div></div>
 <div class="card" id="rmd" hidden><b>Reminder</b><div class="mu" id="rmdt"></div></div>
+ <div class="card" id="qhome" hidden><div class="rw" style="align-items:center"><div><b>Port Authority queue</b><div class="mu" id="qhomestatus">Your current queue position</div></div><button class="lnk" data-go="queue">Open queue</button></div><div id="qhomedetail" style="margin-top:8px"></div></div>
 <div class="card"><div class="rw"><b>Today’s goal</b><b id="gv">MVR 0</b></div><div class="bar"><i id="gb"></i></div><div class="mu" id="gt"></div><div class="mu" id="gm" style="margin-top:2px"></div></div>
 <div class="card rw" id="ow" hidden style="align-items:center"><div><b>Owed to you</b><div class="mu" id="owt"></div></div><button class="btn" data-act="owed">View</button></div>
 <div class="card" id="hw"></div>
@@ -568,6 +569,7 @@ function qrender(){
   else if(idx>=0){const item=list[idx];setH(p,'<div class="mu">YOUR CURRENT POSITION</div><div class="rw" style="align-items:center"><div><div class="big">#'+(idx+1)+'</div><div class="qplate">'+esc(QVEH.type)+' · '+esc(item.short_code)+'</div></div><span class="qtag">In queue</span></div><div class="mu">Queue number '+(idx+1)+(item.slot_number!=null?' · Slot '+esc(item.slot_number):'')+'</div>')}
   else if(QD)setH(p,'<div class="qplate">'+esc(QVEH.type)+' · '+esc(QVEH.code)+'</div><div class="mu">Not currently listed in the '+esc(QVEH.type.toLowerCase())+' queue.</div>');
   else setH(p,'<div class="mu">Waiting for queue data…</div>');
+  const home=$('qhome');if(home){home.hidden=!QVEH.code;const hd=$('qhomedetail');if(hd)hd.innerHTML=p.innerHTML;const hs=$('qhomestatus');if(hs)hs.textContent=QVEH.code?QVEH.type+' · '+QVEH.code:'Your current queue position';}
   const hist=$('qhistory');if(hist){hist.innerHTML=QHISTORY.length?QHISTORY.slice(0,30).map(h=>'<div class="qhist"><span><b>'+esc(h.label)+'</b></span><time>'+esc(new Date(h.at).toLocaleString())+'</time></div>').join(''):'<div class="mu">No queue changes recorded yet.</div>'}
   document.querySelector('[data-act="qalerts"]')?.classList.toggle('on',QALERT);document.querySelector('[data-act="qposalerts"]')?.classList.toggle('on',QPOSALERT);
   const rows=qrows(QTYPE);setT($('qcount'),rows.length+' '+(QTYPE==='Lorry'?'lorries':'pickups')+' in queue');
@@ -581,7 +583,7 @@ function qrender(){
   document.querySelectorAll('[data-act="qtab"]').forEach(b=>b.classList.toggle('on',b.dataset.id===QTYPE));
 }
 async function qpoll(){
-  if(QBUSY||document.visibilityState==='hidden'||tab!=='queue')return;QBUSY=true;
+  if(QBUSY||document.visibilityState==='hidden'||(tab!=='queue'&&tab!=='home'))return;QBUSY=true;
   try{
     const r=await fetch('https://trip-queue-api.kaani-watch.workers.dev',{cache:'no-store',headers:{Accept:'application/json'}});
     if(!r.ok)throw new Error('HTTP '+r.status);
@@ -722,7 +724,7 @@ const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone=
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(tick,1000);
-setInterval(()=>{if(QVEH.code&&tab==='queue')qpoll()},3000);
+setInterval(()=>{if(QVEH.code&&(tab==='queue'||tab==='home'))qpoll()},3000);
 if(QVEH.type&&QVEH.code){$('qtype').value=QVEH.type;$('qcode').value=QVEH.code}
 qrender();
 const chk=()=>{ready=!!(got.t&&got.e);sched()};
