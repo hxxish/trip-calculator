@@ -539,20 +539,27 @@ let tt;function toast(m,u){const e=$('toast');UN=u||null;e.innerHTML=esc(m)+(u?'
 /* Port Authority queue: one in-flight poll, paused while the app is backgrounded. */
 const qnorm=x=>String(x==null?'':x).trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
 const qrows=type=>QD&&Array.isArray(QD[type==='Lorry'?'lorries':'pickups'])?QD[type==='Lorry'?'lorries':'pickups']:[];
-const qcalled=()=>{
-  const c=QD&&Array.isArray(QD.called)?QD.called:[];
-  return c.some(x=>{
-    const code=typeof x==='object'&&x?(x.short_code??x.code??x.vehicle_number??x.number):x;
-    const typ=typeof x==='object'&&x?(x.vehicle_type??x.type??''):'';
-    return qnorm(code)===qnorm(QVEH.code)&&(!typ||String(typ).toLowerCase().includes(QVEH.type.toLowerCase()));
-  });
+const qcalledEntry=()=>{
+  if(!QD||!QVEH.code)return null;
+  const pools=[...(Array.isArray(QD.called)?QD.called:[]),...qrows(QVEH.type)];
+  return pools.find(x=>{
+    if(!x||typeof x!=='object')return false;
+    const code=x.short_code??x.code??x.vehicle_number??x.number;
+    const typ=x.vehicle_type??x.type??'';
+    return qnorm(code)===qnorm(QVEH.code)&&(!typ||String(typ).toLowerCase().includes(QVEH.type.toLowerCase()))&&x.called_ago!=null;
+  })||null;
+};
+const qcalled=()=>!!qcalledEntry();
+const qcalledAgo=x=>{
+  const v=x&&x.called_ago;
+  return v==null?'':String(v).trim();
 };
 function qrender(){
   const p=$('qpersonal');if(!p)return;
   const list=qrows(QVEH.type),idx=list.findIndex(x=>qnorm(x.short_code)===qnorm(QVEH.code));
   const called=!!QVEH.code&&qcalled();p.classList.toggle('called',called);
   if(!QVEH.code)setH(p,'<div class="mu">Enter your vehicle number to see its live queue position and call status.</div>');
-  else if(called)setH(p,'<div class="qcalled">YOUR VEHICLE HAS BEEN CALLED</div><div class="qplate">'+esc(QVEH.type)+' · '+esc(QVEH.code)+'</div><div class="mu">Check the Port Authority instructions and proceed when directed.</div>');
+  else if(called){const ago=qcalledAgo(qcalledEntry());setH(p,'<div class="qcalled">CALLED'+(ago?' · '+esc(ago)+' ago':'')+'</div><div class="qplate">'+esc(QVEH.type)+' · '+esc(QVEH.code)+'</div><div class="mu">Your vehicle has been called. Check the Port Authority instructions and proceed when directed.</div>')}
   else if(idx>=0){const item=list[idx];setH(p,'<div class="mu">YOUR CURRENT POSITION</div><div class="rw" style="align-items:center"><div><div class="big">#'+(idx+1)+'</div><div class="qplate">'+esc(QVEH.type)+' · '+esc(item.short_code)+'</div></div><span class="qtag">In queue</span></div><div class="mu">Queue number '+(idx+1)+(item.slot_number!=null?' · Slot '+esc(item.slot_number):'')+'</div>')}
   else if(QD)setH(p,'<div class="qplate">'+esc(QVEH.type)+' · '+esc(QVEH.code)+'</div><div class="mu">Not currently listed in the '+esc(QVEH.type.toLowerCase())+' queue.</div>');
   else setH(p,'<div class="mu">Waiting for queue data…</div>');
