@@ -262,6 +262,9 @@ let QD=null, QTYPE='Lorry', QVEH={type:'',code:''}, QSTATUS='Connecting…', QUP
 const KQH='tripcalc.portqueue.history',KQPA='tripcalc.portqueue.position-alerts',KQCA='tripcalc.portqueue.call-alerts',KQSTATE='tripcalc.portqueue.last-state';
 let QHISTORY=[], QLASTSTATE=null;
 try{QHISTORY=JSON.parse(localStorage.getItem(KQH)||'[]')}catch(e){QHISTORY=[]}
+let sawTrackingStart=false;
+QHISTORY=QHISTORY.filter(h=>{if(!h.label||!h.label.startsWith('Tracking started ·'))return true;if(sawTrackingStart)return false;sawTrackingStart=true;return true});
+try{localStorage.setItem(KQH,JSON.stringify(QHISTORY))}catch(e){}
 try{QPOSALERT=localStorage.getItem(KQPA)==='1';QALERT=localStorage.getItem(KQCA)==='1'}catch(e){}
 try{QVEH=JSON.parse(localStorage.getItem(KQ)||'null')||QVEH}catch(e){}
 try{QLASTSTATE=JSON.parse(localStorage.getItem(KQSTATE)||'null')}catch(e){QLASTSTATE=null}
