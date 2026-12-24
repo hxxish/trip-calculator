@@ -20,7 +20,7 @@
     '.ag-divider{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin:16px 0}.ag-divider:before,.ag-divider:after{content:"";height:1px;background:var(--bd);flex:1}' +
     '.ag-field{display:block;margin:12px 0 5px;font-size:13px;color:var(--mu)}.ag-input{width:100%;min-height:48px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}' +
     '.ag-status{min-height:22px;margin-top:12px;color:var(--mu);font-size:13px;overflow-wrap:anywhere}.ag-link{border:0;background:none;color:var(--ac);font:inherit;font-size:13px;font-weight:700;padding:10px 0}' +
-    '.ag-code{letter-spacing:.35em;text-align:center;font-size:22px}.ag-small{font-size:12px;color:var(--mu);line-height:1.5;margin-top:14px}.ag-actions{display:grid;gap:8px;margin-top:18px}.ag-actions .ag-btn{margin:0}';
+    '.ag-code{letter-spacing:.35em;text-align:center;font-size:22px}.ag-small{font-size:12px;color:var(--mu);line-height:1.5;margin-top:14px}.ag-actions{display:grid;gap:8px;margin-top:18px}.ag-actions .ag-btn{margin:0}.ag-pass-wrap{position:relative}.ag-pass-wrap .ag-input{padding-right:54px}.ag-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--mu);padding:8px;min-width:40px;min-height:40px}';
   document.head.appendChild(css);
   const gate = document.createElement('div');
   gate.id = 'auth-gate';
@@ -33,14 +33,19 @@
   const pass = () => $('auth-password')?.value || '';
   const say = (m, bad) => { const e=$('auth-status'); if(e){e.textContent=m||'';e.style.color=bad?'var(--bad)':'var(--mu)';} };
 
+  function passField(id,placeholder,autocomplete,minlength) { return '<div class="ag-pass-wrap"><input class="ag-input" id="'+id+'" type="password" autocomplete="'+autocomplete+'" '+(minlength?'minlength="8" ':'')+'placeholder="'+placeholder+'"><button class="ag-eye" type="button" data-auth-action="toggle-password" data-target="'+id+'" aria-label="Show password" title="Show password">◉</button></div>'; }
   function show(view) {
     gate.classList.add('on'); document.body.classList.add('auth-mode');
     if (view === 'migrate') {
       gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Bring your existing data?</h1><p class="ag-sub">This phone has '+pendingLegacy.trips.length+' trips and '+pendingLegacy.exp.length+' expenses saved locally. Import them into '+escA(pendingUser.email)+'&#39;s account?</p><div class="ag-actions"><button class="ag-btn primary" data-auth-action="migrate">Import this phone&#39;s data</button><button class="ag-btn" data-auth-action="fresh">Start with an empty account</button></div><p class="ag-small">The original local data will be kept on this phone.</p><div id="auth-status" class="ag-status"></div></div>';
       return;
     }
+    if (view === 'delete-account') {
+      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Delete account?</h1><p class="ag-sub">This permanently deletes your account and all trips, expenses and settings stored in the cloud. This cannot be undone.</p><label class="ag-field">Type DELETE to confirm</label><input class="ag-input" id="delete-account-word" type="text" autocomplete="off" placeholder="DELETE"><button class="ag-btn primary" style="background:var(--bad);border-color:var(--bad)" data-auth-action="delete-account">Permanently delete account</button><button class="ag-btn" data-auth-action="cancel-delete">Cancel</button><div id="auth-status" class="ag-status"></div></div>';
+      return;
+    }
     if (view === 'reset' || view === 'set-password') {
-      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>'+(view==='reset'?'Choose a new password':'Add a password')+'</h1><p class="ag-sub">Use at least 8 characters.</p><label class="ag-field">New password</label><input class="ag-input" id="auth-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label class="ag-field">Confirm password</label><input class="ag-input" id="auth-confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat password"><button class="ag-btn primary" data-auth-action="update-password">Save password</button><button class="ag-btn" data-auth-action="cancel-password">Cancel</button><div id="auth-status" class="ag-status"></div></div>';
+      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>'+(view==='reset'?'Choose a new password':'Add a password')+'</h1><p class="ag-sub">Use at least 8 characters.</p><label class="ag-field">New password</label>'+passField('auth-new-password','At least 8 characters','new-password',true)+'<label class="ag-field">Confirm password</label>'+passField('auth-confirm-password','Repeat password','new-password',true)+'<button class="ag-btn primary" data-auth-action="update-password">Save password</button><button class="ag-btn" data-auth-action="cancel-password">Cancel</button><div id="auth-status" class="ag-status"></div></div>';
       return;
     }
     if (view === 'verify') {
@@ -48,10 +53,10 @@
       return;
     }
     if (view === 'signup') {
-      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Create your account</h1><p class="ag-sub">Save your trips and access them on any device.</p><label class="ag-field">Email address</label><input class="ag-input" id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" value="'+escA(otpEmail)+'"><label class="ag-field">Password</label><input class="ag-input" id="auth-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label class="ag-field">Confirm password</label><input class="ag-input" id="auth-confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat password"><button class="ag-btn primary" data-auth-action="signup">Create account</button><button class="ag-btn google" data-auth-action="google"><b style="font-size:18px">G</b> Sign up with Google</button><button class="ag-link" data-auth-action="back-login">Already have an account? Log in</button><div id="auth-status" class="ag-status"></div></div>';
+      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Create your account</h1><p class="ag-sub">Save your trips and access them on any device.</p><label class="ag-field">Email address</label><input class="ag-input" id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" value="'+escA(otpEmail)+'"><label class="ag-field">Password</label>'+passField('auth-password','At least 8 characters','new-password',true)+'<label class="ag-field">Confirm password</label>'+passField('auth-confirm','Repeat password','new-password',true)+'<button class="ag-btn primary" data-auth-action="signup">Create account</button><button class="ag-btn google" data-auth-action="google"><b style="font-size:18px">G</b> Sign up with Google</button><button class="ag-link" data-auth-action="back-login">Already have an account? Log in</button><div id="auth-status" class="ag-status"></div></div>';
       return;
     }
-    gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Welcome back</h1><p class="ag-sub">Log in to access your trips and earnings.</p><button class="ag-btn google" data-auth-action="google"><b style="font-size:18px">G</b> Continue with Google</button><div class="ag-divider">or log in with email</div><label class="ag-field">Email address</label><input class="ag-input" id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" value="'+escA(otpEmail)+'"><label class="ag-field">Password</label><input class="ag-input" id="auth-password" type="password" autocomplete="current-password" placeholder="Your password"><button class="ag-btn primary" data-auth-action="password-login">Log in</button><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><button class="ag-link" data-auth-action="open-signup">Create account</button><button class="ag-link" data-auth-action="forgot">Forgot password?</button></div><div id="auth-status" class="ag-status"></div><p class="ag-small">Your trip records are private to your account.</p></div>';
+    gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Welcome back</h1><p class="ag-sub">Log in to access your trips and earnings.</p><button class="ag-btn google" data-auth-action="google"><b style="font-size:18px">G</b> Continue with Google</button><div class="ag-divider">or log in with email</div><label class="ag-field">Email address</label><input class="ag-input" id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" value="'+escA(otpEmail)+'"><label class="ag-field">Password</label>'+passField('auth-password','Your password','current-password',false)+'<button class="ag-btn primary" data-auth-action="password-login">Log in</button><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><button class="ag-link" data-auth-action="open-signup">Create account</button><button class="ag-link" data-auth-action="forgot">Forgot password?</button></div><div id="auth-status" class="ag-status"></div><p class="ag-small">Your trip records are private to your account.</p></div>';
   }
   function blank() { return {trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()}; }
   function hasLegacy(p) {
@@ -136,6 +141,7 @@
     const googleOnly=isGoogleOnly();
     $('acc').innerHTML='<div class="rw" style="align-items:center"><div style="min-width:0"><b>Account</b><div class="mu" style="overflow-wrap:anywhere">'+escA(user.email||'Google account')+'</div><div class="mu">Cloud sync enabled · '+(googleOnly?'Google sign-in':'Email and password')+'</div></div><button class="btn" data-auth-action="signout">Sign out</button></div>'+
       (googleOnly?'<div class="ar" style="margin-top:12px"><button class="del e" data-auth-action="open-set-password">Add a password</button></div><div class="mu" style="margin-top:6px">You can also log in with your email and a password.</div>':'');
+    $('acc').insertAdjacentHTML('beforeend','<div class="ar" style="margin-top:12px"><button class="del" data-auth-action="open-delete-account">Delete account</button></div>');
     if($('sst'))$('sst').textContent='Synced to your Trip Calculator account. Trips, expenses and settings follow your login.';
   }
   const originalPaint=paint;
@@ -147,9 +153,10 @@
     user=userObj;activeUid=userObj.id;loadingUid=null;
     K='tripcalc.v1.'+userObj.id; KA='tripcalc.active.'+userObj.id;
     if(!carryActive){try{A=JSON.parse(localStorage.getItem(KA)||'null');}catch(e){A=null;}}
-    AU={u:userObj.email||'Account'};S=state;installAdapter(userObj.id);ready=true;got.t=1;got.e=1;lsSave();
+    const meta=userObj.user_metadata||{};const displayName=String(meta.full_name||meta.name||meta.display_name||'').trim();AU={u:displayName};S=state;installAdapter(userObj.id);ready=true;got.t=1;got.e=1;lsSave();
     if(!state.__cloudLoaded){delete state.__cloudLoaded;try{await writeRows(userObj.id,state);setSt('Synced');}catch(e){console.error(e);setSt('Saved on this phone');}}
     else {delete state.__cloudLoaded;setSt('Synced');}
+    window.dispatchEvent(new CustomEvent('tripcalc-account-change',{detail:{uid:userObj.id}}));
     showApp();accountCard();sched();tick();subscribe(userObj.id);
   }
   async function activate(session) {
@@ -231,13 +238,27 @@
   function deactivate() {
     if(activeUid){try{lsSave();}catch(e){}}
     if(channel){client.removeChannel(channel);channel=null;}
+    window.dispatchEvent(new CustomEvent('tripcalc-account-change',{detail:{uid:null}}));
     user=null;activeUid=null;loadingUid=null;pendingUser=null;pendingLegacy=null;passwordAdded=false;DB=null;B='';AU=null;A=null;S=blank();ready=false;got={};
     document.body.classList.add('auth-mode');if($('lock'))$('lock').classList.remove('on');tab='code';otpEmail='';show('login');sched();
+  }
+  async function deleteAccount() {
+    if(($('delete-account-word')?.value||'').trim()!=='DELETE')return say('Type DELETE exactly to confirm.',true);
+    if(!activeUid)return say('No active account was found.',true);
+    const uid=activeUid;say('Deleting your account and cloud data…');
+    const {error}=await client.rpc('delete_own_tripcalc_account');
+    if(error)return say('Could not delete the account: '+error.message,true);
+    try{['tripcalc.v1.'+uid,'tripcalc.active.'+uid,'tripcalc.pending.'+uid].forEach(k=>localStorage.removeItem(k));}catch(e){}
+    await client.auth.signOut({scope:'local'});deactivate();say('Account deleted.');
   }
   document.addEventListener('click',async e=>{
     const b=e.target.closest('[data-auth-action]');if(!b)return;
     const a=b.dataset.authAction;
-    if(a==='open-signup'){otpEmail='';show('signup');}
+    if(a==='toggle-password'){const input=$(b.dataset.target);if(input){const visible=input.type==='password';input.type=visible?'text':'password';b.textContent=visible?'◎':'◉';b.setAttribute('aria-label',visible?'Hide password':'Show password');b.title=visible?'Hide password':'Show password';}}
+    else if(a==='open-delete-account')show('delete-account');
+    else if(a==='cancel-delete'){showApp();accountCard();}
+    else if(a==='delete-account')await deleteAccount();
+    else if(a==='open-signup'){otpEmail='';show('signup');}
     else if(a==='back-login'){otpEmail='';show('login');}
     else if(a==='open-set-password'){show('set-password');}
     else if(a==='cancel-password'){showApp();accountCard();}
