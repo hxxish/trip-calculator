@@ -333,7 +333,7 @@ async function store(r,m,old){
   if(old)t=Object.assign({},old,m,f);
   else{
     const n=Math.max(S.seq,...S.trips.map(x=>x.n||0))+1;
-    t=Object.assign({id:'T'+String(n).padStart(4,'0'),n},m,f);S.seq=n;
+    t=Object.assign({id:'T'+String(n).padStart(4,'0')+'-'+Math.random().toString(36).slice(2,7).toUpperCase(),n},m,f);S.seq=n;
     if(DB){try{await DB.collection(B+'meta').doc('c').set({seq:n})}catch(e){}}
   }
   await put('trips',t);return t;
