@@ -8,7 +8,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   let user = null, activeUid = null, loadingUid = null, pendingUser = null, pendingLegacy = null;
-  let otpEmail = '', otpType = 'signup', tab = 'code', channel = null, lastWrite = 0, pendingWrites = [], passwordAdded = false;
+  let otpEmail = '', otpType = 'signup', tab = 'code', channel = null, lastWrite = 0, pendingWrites = [], passwordAdded = false, syncInFlight = false, flushInFlight = false, writesInFlight = 0;
 
   const css = document.createElement('style');
   css.textContent = 'body.auth-mode .w,body.auth-mode #nav,body.auth-mode #live{visibility:hidden}' +
@@ -98,35 +98,51 @@
         else if(collection==='meta'&&id==='set') S.set=Object.assign(dSet(),payload);
         else if(collection==='meta'&&id==='c') S.seq=Number(payload.seq||0);
         lsSave();sched();
+        writesInFlight++;
         try{await writeOne(uid,collection,id,payload);setSt('Synced');}
         catch(e){pendingWrites.push({op:'set',collection,id:String(id),payload});savePending(uid);setSt('Offline · pending sync');throw e;}
+        finally{writesInFlight=Math.max(0,writesInFlight-1);}
       },
       async delete(){
         lastWrite=Date.now();
         if(collection==='trips'||collection==='exp') S[collection]=S[collection].filter(x=>String(x.id)!==String(id));
         lsSave();sched();
+        writesInFlight++;
         try{const {error}=await client.from(TABLE).delete().eq('user_id',uid).eq('collection',collection).eq('doc_id',String(id));if(error)throw error;setSt('Synced');}
         catch(e){pendingWrites.push({op:'delete',collection,id:String(id)});savePending(uid);setSt('Offline · pending sync');throw e;}
+        finally{writesInFlight=Math.max(0,writesInFlight-1);}
       }
     };}};}}; B=uid+'/';
   }
   function savePending(uid){try{localStorage.setItem('tripcalc.pending.'+uid,JSON.stringify(pendingWrites));}catch(e){}}
   async function flushPending(uid){
-    if(!navigator.onLine||!pendingWrites.length)return;
-    const left=[];
-    for(const item of pendingWrites){
-      try{
-        if(item.op==='set')await writeOne(uid,item.collection,item.id,item.payload);
-        else {const {error}=await client.from(TABLE).delete().eq('user_id',uid).eq('collection',item.collection).eq('doc_id',item.id);if(error)throw error;}
-      }catch(e){left.push(item);}
-    }
-    pendingWrites=left;savePending(uid);
-    if(!pendingWrites.length)setSt('Synced');else setSt('Offline · pending sync');
+    if(flushInFlight||!navigator.onLine||!pendingWrites.length||(uid!==activeUid&&uid!==loadingUid))return;
+    flushInFlight=true;
+    const batch=pendingWrites.slice(),left=[];
+    try{
+      for(const item of batch){
+        if(uid!==activeUid&&uid!==loadingUid)break;
+        try{
+          if(item.op==='set')await writeOne(uid,item.collection,item.id,item.payload);
+          else {const {error}=await client.from(TABLE).delete().eq('user_id',uid).eq('collection',item.collection).eq('doc_id',item.id);if(error)throw error;}
+        }catch(e){left.push(item);}
+      }
+      if(uid===activeUid||uid===loadingUid){
+        pendingWrites=left.concat(pendingWrites.slice(batch.length));
+        savePending(uid);
+        if(!pendingWrites.length)setSt('Synced');else setSt('Offline · pending sync');
+      }
+    }finally{flushInFlight=false;}
   }
   async function syncCloud(uid) {
-    if(uid!==activeUid||pendingWrites.length||Date.now()-lastWrite<1800)return;
-    try { const rows=await getRows(uid); if(uid!==activeUid)return; const active=A; S=fromRows(rows); A=active; lsSave(); ready=true; got.t=1; got.e=1; sched(); setSt('Synced'); }
-    catch(e){console.warn('Cloud refresh failed',e);}
+    if(syncInFlight||flushInFlight||writesInFlight||uid!==activeUid||pendingWrites.length||Date.now()-lastWrite<1800)return;
+    syncInFlight=true;
+    try {
+      const rows=await getRows(uid);
+      if(uid!==activeUid||writesInFlight||pendingWrites.length||Date.now()-lastWrite<1800)return;
+      const active=A;S=fromRows(rows);A=active;lsSave();ready=true;got.t=1;got.e=1;sched();setSt('Synced');
+    }catch(e){console.warn('Cloud refresh failed',e);}
+    finally{syncInFlight=false;}
   }
   function subscribe(uid) {
     if(channel)client.removeChannel(channel);
@@ -139,9 +155,11 @@
   function accountCard() {
     if(!user||!$('acc'))return;
     const googleOnly=isGoogleOnly();
-    $('acc').innerHTML='<div class="rw" style="align-items:center"><div style="min-width:0"><b>Account</b><div class="mu" style="overflow-wrap:anywhere">'+escA(user.email||'Google account')+'</div><div class="mu">Cloud sync enabled · '+(googleOnly?'Google sign-in':'Email and password')+'</div></div><button class="btn" data-auth-action="signout">Sign out</button></div>'+
-      (googleOnly?'<div class="ar" style="margin-top:12px"><button class="del e" data-auth-action="open-set-password">Add a password</button></div><div class="mu" style="margin-top:6px">You can also log in with your email and a password.</div>':'');
-    $('acc').insertAdjacentHTML('beforeend','<div class="ar" style="margin-top:12px"><button class="del" data-auth-action="open-delete-account">Delete account</button></div>');
+    const markup='<div class="rw" style="align-items:center"><div style="min-width:0"><b>Account</b><div class="mu" style="overflow-wrap:anywhere">'+escA(user.email||'Google account')+'</div><div class="mu">Cloud sync enabled · '+(googleOnly?'Google sign-in':'Email and password')+'</div></div><button class="btn" data-auth-action="signout">Sign out</button></div>'+
+      (googleOnly?'<div class="ar" style="margin-top:12px"><button class="del e" data-auth-action="open-set-password">Add a password</button></div><div class="mu" style="margin-top:6px">You can also log in with your email and a password.</div>':'')+
+      '<div class="ar" style="margin-top:12px"><button class="del" data-auth-action="open-delete-account">Delete account</button></div>';
+    if($('acc').innerHTML!==markup)$('acc').innerHTML=markup;
+    $('acc').hidden=false;
     if($('sst'))$('sst').textContent='Synced to your Trip Calculator account. Trips, expenses and settings follow your login.';
   }
   const originalPaint=paint;
