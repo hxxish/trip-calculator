@@ -522,7 +522,7 @@ async function msave(){
 async function esave(){
   const amt=parseFloat($('f-ea').value),date=$('f-ed').value;
   if(!(amt>0)||!date){toast('Enter a date and amount');return}
-  await put('exp',{id:XID||'e'+Date.now(),date,label:$('f-el').value.trim(),amt});closeS();toast(XID?'Changes saved':'Expense added');
+  await put('exp',{id:XID||'e'+Date.now()+'-'+Math.random().toString(36).slice(2,7),date,label:$('f-el').value.trim(),amt});closeS();toast(XID?'Changes saved':'Expense added');
 }
 function psave(){
   const n=$('f-n').value.trim(),base=+$('f-b').value,pm=+$('f-m').value,ng=Q('input[name=ng]:checked').value==='1';
