@@ -454,7 +454,7 @@ function go(){
 async function finish(){
   const r=ecur();if(!r){toast('The end must be after the start');return}
   const sd=new Date(r.s0*6e4),ed=new Date(r.e0*6e4);
-  const t=await store(r,{name:$('f-nm')?.value.trim()||A.name,type:r.type,date:dts(sd),a:tms(sd),b:tms(ed),next:dts(sd)!==dts(ed),xc:A.xc||0,xd:A.xd||'',paid:paidV(),cust:$('f-c').value.trim(),from:$('f-fr').value.trim(),to:$('f-to').value.trim()});
+  const t=await store(r,{name:$('f-nm')?.value.trim()??A.name,type:r.type,date:dts(sd),a:tms(sd),b:tms(ed),next:dts(sd)!==dts(ed),xc:A.xc||0,xd:A.xd||'',paid:paidV(),cust:$('f-c').value.trim(),from:$('f-fr').value.trim(),to:$('f-to').value.trim()});
   A=null;saveA();live=false;vib();sched();MODE='';
   openS(`<div class="ok">✓</div><h2>Trip saved</h2><div class="mu">${t.id} · ${t.dur} min</div><div class="bd"><div class="big">${money(t.total)}</div>${lines(r,t.xc)}</div><div class="r2" style="margin-top:16px"><button class="btn" data-act="bill" data-id="${t.id}">Bill</button><button class="btn" data-act="close">Done</button></div>`);
 }
@@ -531,7 +531,7 @@ function pdfFrom(c){
 }
 function monthlyReport(){
   const trips=S.trips.filter(inM).sort(cmp),expenses=S.exp.filter(inM),income=trips.reduce((a,t)=>a+t.total,0),cost=expenses.reduce((a,x)=>a+x.amt,0),profit=income-cost,minutes=trips.reduce((a,t)=>a+t.dur,0),unpaid=trips.filter(t=>t.paid===false).reduce((a,t)=>a+t.total,0);
-  const W=900,H=Math.max(1120,520+Math.min(trips.length,18)*46+Math.min(expenses.length,10)*38),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--bg').trim(),card=cs.getPropertyValue('--card').trim(),tx=cs.getPropertyValue('--tx').trim(),mu=cs.getPropertyValue('--mu').trim(),ac=cs.getPropertyValue('--ac').trim(),bd=cs.getPropertyValue('--bd').trim();
+  const W=900,H=Math.max(1120,760+Math.min(trips.length,18)*46+Math.min(expenses.length,10)*38),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--bg').trim(),card=cs.getPropertyValue('--card').trim(),tx=cs.getPropertyValue('--tx').trim(),mu=cs.getPropertyValue('--mu').trim(),ac=cs.getPropertyValue('--ac').trim(),bd=cs.getPropertyValue('--bd').trim();
   x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,190);x.fillStyle='#ffffff';x.font='700 28px sans-serif';x.fillText('TRIP CALCULATOR',56,62);x.font='700 46px sans-serif';x.fillText(new Date(+mon.slice(0,4),+mon.slice(5)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}),56,125);x.font='20px sans-serif';x.fillText('Monthly earnings report',56,160);
   const box=(xx,yy,w,h,label,value)=>{x.fillStyle=card;x.fillRect(xx,yy,w,h);x.strokeStyle=bd;x.strokeRect(xx,yy,w,h);x.fillStyle=mu;x.font='18px sans-serif';x.fillText(label,xx+20,yy+34);x.fillStyle=tx;x.font='700 28px sans-serif';x.fillText(value,xx+20,yy+76)};
   box(56,220,250,112,'Income',money(income));box(325,220,250,112,'Expenses',money(cost));box(594,220,250,112,'Profit',money(profit));box(56,350,250,112,'Trips',String(trips.length));box(325,350,250,112,'Trip time',Math.floor(minutes/60)+'h '+(minutes%60)+'m');box(594,350,250,112,'Unpaid',money(unpaid));
