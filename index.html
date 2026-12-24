@@ -689,7 +689,7 @@ document.addEventListener('input',e=>{
   else if(i&&i.startsWith('f-'))mprev();
 });
 document.addEventListener('change',e=>{if(e.target.name==='rt')mprev()});
-document.addEventListener('visibilitychange',()=>{tick();sched();wl();if(document.visibilityState==='visible'&&tab==='queue')qpoll();if(document.visibilityState==='hidden')lastHide=Date.now();else if(AU&&lastHide&&Date.now()-lastHide>3e5)lockNow()});
+document.addEventListener('visibilitychange',()=>{tick();sched();wl();if(document.visibilityState==='visible'&&QVEH.code)qpoll();if(document.visibilityState==='hidden')lastHide=Date.now();else if(AU&&lastHide&&Date.now()-lastHide>3e5)lockNow()});
 $('imp').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{await restore(JSON.parse(await f.text()));toast('Backup restored')}catch(x){toast('That file could not be read')}
@@ -707,7 +707,7 @@ const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone=
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(tick,1000);
-setInterval(()=>{if(tab==='queue')qpoll()},3000);
+setInterval(()=>{if(QVEH.code)qpoll()},3000);
 if(QVEH.type&&QVEH.code){$('qtype').value=QVEH.type;$('qcode').value=QVEH.code}
 qrender();setInterval(tick,1000);
 const chk=()=>{ready=!!(got.t&&got.e);sched()};
