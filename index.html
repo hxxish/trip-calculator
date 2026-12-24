@@ -31,7 +31,7 @@ h2{margin:0 0 4px;font-size:21px}h3{margin:0;font-size:16px}
 .hl{font-size:14px;opacity:.9;display:flex;align-items:center;gap:8px}
 .hb{font-size:22px;font-weight:700;margin:6px 0 18px;line-height:1.2}
 .hf{font-size:40px;font-weight:800;margin:6px 0 16px}
-.start{width:100%;padding:17px;border:0;border-radius:16px;background:var(--acx);color:var(--ac);font-size:18px;font-weight:800}
+.start{width:100%;min-height:60px;padding:18px 20px;border:0;border-radius:17px;background:var(--acx);color:var(--ac);font-size:20px;font-weight:800;letter-spacing:-.02em}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
 .tile{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;box-shadow:var(--sh)}
 .tile span{display:block;font-size:12px;color:var(--mu)}.tile b{font-size:16px;white-space:nowrap}
@@ -187,7 +187,7 @@ input,select{accent-color:var(--ac)}
 <section class="scr on" id="s-home">
 <div class="top"><div><div class="mu" id="hd"></div><h1 id="gr">Hello</h1></div><span class="chip" id="st">Loading…</span></div>
 <div class="hero">
-<div id="hs"><div class="hl">Ready when you are</div><button class="start" data-act="start">Start trip</button></div>
+<div id="hs"><button class="start" data-act="start">Start trip</button></div>
 <div id="hr" hidden><div class="hl"><span class="dot"></span>Trip in progress · <span id="hrt">00:00</span></div><div class="hf" id="hrf">MVR 0</div><button class="start" data-act="open">Open trip</button></div>
 </div>
 <div class="tiles"><div class="tile"><span>Trips today</span><b id="t1">–</b></div><div class="tile"><span>Earned today</span><b id="t2">–</b></div><div class="tile"><span>Month profit</span><b id="t3">–</b></div></div>
