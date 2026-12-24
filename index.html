@@ -256,7 +256,7 @@ let S={trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()},DB=null,B='',ready=fals
 let MODE='',EID=null,XID=null,DP=null,UN=null,TH='auto',AU=null,fails=0,lastHide=0;
 
 const KQ='tripcalc.portqueue.vehicle';
-let QD=null, QTYPE='Lorry', QVEH={type:'',code:''}, QSTATUS='Connecting…', QUPDATED=null, QBUSY=false, QALERT=false, QPREVCALLED=false, QERROR='';
+let QD=null, QTYPE='Lorry', QVEH={type:'',code:''}, QSTATUS='Connecting…', QUPDATED=null, QBUSY=false, QALERT=('Notification'in window&&Notification.permission==='granted'), QPREVCALLED=false, QERROR='';
 try{QVEH=JSON.parse(localStorage.getItem(KQ)||'null')||QVEH}catch(e){}
 const K='tripcalc.v1',KA='tripcalc.active',KS='tripcalc.sync',KT='tripcalc.theme',KL='tripcalc.auth';
 const plan=id=>S.set.plans.find(p=>p.id===id)||S.set.plans[0];
@@ -567,15 +567,15 @@ function qrender(){
   document.querySelectorAll('[data-act="qtab"]').forEach(b=>b.classList.toggle('on',b.dataset.id===QTYPE));
 }
 async function qpoll(){
-  if(QBUSY||document.visibilityState==='hidden')return;QBUSY=true;
+  if(QBUSY||document.visibilityState==='hidden'||tab!=='queue')return;QBUSY=true;
   try{
     const r=await fetch('https://my.port.mv/vehicle_queue_new_api',{cache:'no-store',headers:{Accept:'application/json'}});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();
     if(j.errors||!j.data||!Array.isArray(j.data.lorries)||!Array.isArray(j.data.pickups)||!Array.isArray(j.data.called))throw new Error('Unexpected queue response');
-    const was=QPREVCALLED;QD=j.data;QERROR='';QSTATUS='Live';QUPDATED=new Date();
+    const hadData=!!QD,was=QPREVCALLED;QD=j.data;QERROR='';QSTATUS='Live';QUPDATED=new Date();
     const is=qcalled();
-    if(is&&!was&&QVEH.code){
+    if(hadData&&is&&!was&&QVEH.code){
       toast('Your vehicle has been called');
       if(QALERT&&'Notification'in window&&Notification.permission==='granted')new Notification('Port Authority: vehicle called',{body:QVEH.type+' '+QVEH.code+' has been called.'});
     }
@@ -586,7 +586,7 @@ async function qpoll(){
 function qsave(){
   const type=$('qtype').value,code=$('qcode').value.trim();
   if(!code){toast('Enter your vehicle number');return}
-  QVEH={type,code};QPREVCALLED=false;
+  QVEH={type,code};QPREVCALLED=qcalled();
   try{localStorage.setItem(KQ,JSON.stringify(QVEH))}catch(e){}
   qrender();qpoll();toast('Vehicle tracking saved');
 }
@@ -689,7 +689,7 @@ document.addEventListener('input',e=>{
   else if(i&&i.startsWith('f-'))mprev();
 });
 document.addEventListener('change',e=>{if(e.target.name==='rt')mprev()});
-document.addEventListener('visibilitychange',()=>{tick();sched();wl();if(document.visibilityState==='visible'&&QVEH.code)qpoll();if(document.visibilityState==='hidden')lastHide=Date.now();else if(AU&&lastHide&&Date.now()-lastHide>3e5)lockNow()});
+document.addEventListener('visibilitychange',()=>{tick();sched();wl();if(document.visibilityState==='visible'&&QVEH.code&&tab==='queue')qpoll();if(document.visibilityState==='hidden')lastHide=Date.now();else if(AU&&lastHide&&Date.now()-lastHide>3e5)lockNow()});
 $('imp').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{await restore(JSON.parse(await f.text()));toast('Backup restored')}catch(x){toast('That file could not be read')}
@@ -707,9 +707,9 @@ const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone=
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(tick,1000);
-setInterval(()=>{if(QVEH.code)qpoll()},3000);
+setInterval(()=>{if(QVEH.code&&tab==='queue')qpoll()},3000);
 if(QVEH.type&&QVEH.code){$('qtype').value=QVEH.type;$('qcode').value=QVEH.code}
-qrender();setInterval(tick,1000);
+qrender();
 const chk=()=>{ready=!!(got.t&&got.e);sched()};
 (async()=>{
   let ok=false;
