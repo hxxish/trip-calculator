@@ -248,7 +248,7 @@
     const uid=activeUid;say('Deleting your account and cloud data…');
     const {error}=await client.rpc('delete_own_tripcalc_account');
     if(error)return say('Could not delete the account: '+error.message,true);
-    try{['tripcalc.v1.'+uid,'tripcalc.active.'+uid,'tripcalc.pending.'+uid].forEach(k=>localStorage.removeItem(k));}catch(e){}
+    try{['tripcalc.v1.'+uid,'tripcalc.active.'+uid,'tripcalc.pending.'+uid].forEach(k=>localStorage.removeItem(k));Object.keys(localStorage).filter(k=>k.startsWith('tripcalc.portqueue.'+uid+'.')).forEach(k=>localStorage.removeItem(k));}catch(e){}
     await client.auth.signOut({scope:'local'});deactivate();say('Account deleted.');
   }
   document.addEventListener('click',async e=>{
