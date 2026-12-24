@@ -1,0 +1,235 @@
+/* Trip Calculator cloud accounts: Supabase Auth + per-user records */
+(() => {
+  const AUTH_URL = 'https://rxfzvsvdttskqmcdkgax.supabase.co';
+  const AUTH_KEY = 'sb_publishable_Q06OiLrSOUNSoWw_pDW19A_Z0wIe1bC';
+  const TABLE = 'tripcalc_records';
+  const APP_URL = location.origin + location.pathname;
+  const client = window.supabase.createClient(AUTH_URL, AUTH_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  let user = null, activeUid = null, loadingUid = null, pendingUser = null, pendingLegacy = null;
+  let otpEmail = '', otpType = 'email', tab = 'code', channel = null, lastWrite = 0;
+
+  const css = document.createElement('style');
+  css.textContent = 'body.auth-mode .w,body.auth-mode #nav,body.auth-mode #live{visibility:hidden}' +
+    '#auth-gate{position:fixed;inset:0;z-index:100;background:var(--bg,#eef3f2);color:var(--tx,#0e1a19);display:none;align-items:center;justify-content:center;padding:22px;overflow:auto}' +
+    '#auth-gate.on{display:flex}.ag-card{width:100%;max-width:390px;background:var(--card,#fff);border:1px solid var(--bd,#dbe5e3);border-radius:22px;padding:24px;box-shadow:var(--sh)}' +
+    '.ag-brand{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--ac);margin-bottom:18px}.ag-card h1{font-size:26px;margin:0 0 6px}.ag-sub{font-size:14px;color:var(--mu);margin-bottom:20px}' +
+    '.ag-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}.ag-tabs button,.ag-btn{min-height:46px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;font-weight:700;padding:10px 12px}' +
+    '.ag-tabs button.on,.ag-btn.primary{background:var(--ac);border-color:var(--ac);color:var(--acx,#fff)}.ag-btn{width:100%;margin-top:10px}.ag-btn.google{background:var(--card);display:flex;align-items:center;justify-content:center;gap:10px}' +
+    '.ag-divider{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin:16px 0}.ag-divider:before,.ag-divider:after{content:"";height:1px;background:var(--bd);flex:1}' +
+    '.ag-field{display:block;margin:12px 0 5px;font-size:13px;color:var(--mu)}.ag-input{width:100%;min-height:48px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}' +
+    '.ag-status{min-height:22px;margin-top:12px;color:var(--mu);font-size:13px;overflow-wrap:anywhere}.ag-link{border:0;background:none;color:var(--ac);font:inherit;font-size:13px;font-weight:700;padding:10px 0}' +
+    '.ag-code{letter-spacing:.35em;text-align:center;font-size:22px}.ag-small{font-size:12px;color:var(--mu);line-height:1.5;margin-top:14px}.ag-actions{display:grid;gap:8px;margin-top:18px}.ag-actions .ag-btn{margin:0}';
+  document.head.appendChild(css);
+  const gate = document.createElement('div');
+  gate.id = 'auth-gate';
+  document.body.appendChild(gate);
+  document.body.classList.add('auth-mode');
+  if ($('lock')) $('lock').classList.remove('on');
+
+  const escA = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const email = () => ($('auth-email')?.value || '').trim().toLowerCase();
+  const pass = () => $('auth-password')?.value || '';
+  const say = (m, bad) => { const e=$('auth-status'); if(e){e.textContent=m||'';e.style.color=bad?'var(--bad)':'var(--mu)';} };
+
+  function show(view) {
+    gate.classList.add('on'); document.body.classList.add('auth-mode');
+    if (view === 'migrate') {
+      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Bring your existing data?</h1><p class="ag-sub">This phone has '+pendingLegacy.trips.length+' trips and '+pendingLegacy.exp.length+' expenses saved locally. Import them into '+escA(pendingUser.email)+'&#39;s account?</p><div class="ag-actions"><button class="ag-btn primary" data-auth-action="migrate">Import this phone&#39;s data</button><button class="ag-btn" data-auth-action="fresh">Start with an empty account</button></div><p class="ag-small">The original local data will be kept on this phone.</p><div id="auth-status" class="ag-status"></div></div>';
+      return;
+    }
+    if (view === 'reset') {
+      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Choose a new password</h1><p class="ag-sub">Set a new password for your account.</p><label class="ag-field">New password</label><input class="ag-input" id="auth-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><button class="ag-btn primary" data-auth-action="update-password">Update password</button><div id="auth-status" class="ag-status"></div></div>';
+      return;
+    }
+    const code = tab === 'code';
+    gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Welcome back</h1><p class="ag-sub">Sign in to access your trips and earnings on any device.</p>' +
+      '<button class="ag-btn google" data-auth-action="google"><b style="font-size:18px">G</b> Continue with Google</button><div class="ag-divider">or use email</div>' +
+      '<div class="ag-tabs"><button class="'+(code?'on':'')+'" data-auth-action="tab-code">Email code</button><button class="'+(!code?'on':'')+'" data-auth-action="tab-password">Password</button></div>' +
+      '<label class="ag-field">Email address</label><input class="ag-input" id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" value="'+escA(otpEmail)+'">' +
+      (code ? (otpEmail ? '<label class="ag-field">6-digit code</label><input class="ag-input ag-code" id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button class="ag-btn primary" data-auth-action="verify-otp">Verify code</button><button class="ag-link" data-auth-action="resend-otp">Send another code</button>' : '<button class="ag-btn primary" data-auth-action="send-otp">Send sign-in code</button>') :
+      '<label class="ag-field">Password</label><input class="ag-input" id="auth-password" type="password" autocomplete="current-password" placeholder="Your password"><button class="ag-btn primary" data-auth-action="password-login">Sign in</button><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><button class="ag-link" data-auth-action="signup">Create account</button><button class="ag-link" data-auth-action="forgot">Forgot password?</button></div>') +
+      '<div id="auth-status" class="ag-status"></div><p class="ag-small">Your trips and financial records are private to your account.</p></div>';
+  }
+  function blank() { return {trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()}; }
+  function hasLegacy(p) {
+    return !!(p && ((p.trips||[]).length || (p.exp||[]).length || p.set?.name || p.set?.veh ||
+      (p.set?.plans||[]).length>2 || (p.set?.cats||[]).some(x=>x.id!=='rent'||(+x.amt||0)!==0)));
+  }
+  function fromRows(rows) {
+    const s=blank();
+    (rows||[]).forEach(r=>{
+      if(r.collection==='trips') s.trips.push(r.payload);
+      else if(r.collection==='exp') s.exp.push(r.payload);
+      else if(r.collection==='meta'&&r.doc_id==='set') s.set=Object.assign(dSet(),r.payload||{});
+      else if(r.collection==='meta'&&r.doc_id==='c') s.seq=Number(r.payload?.seq||0);
+    });
+    return s;
+  }
+  async function getRows(uid) {
+    const {data,error}=await client.from(TABLE).select('collection,doc_id,payload').eq('user_id',uid);
+    if(error) throw error; return data||[];
+  }
+  async function writeRows(uid,state) {
+    const rows=[];
+    (state.trips||[]).forEach(x=>rows.push({user_id:uid,collection:'trips',doc_id:String(x.id),payload:x}));
+    (state.exp||[]).forEach(x=>rows.push({user_id:uid,collection:'exp',doc_id:String(x.id),payload:x}));
+    rows.push({user_id:uid,collection:'meta',doc_id:'set',payload:state.set||dSet()});
+    rows.push({user_id:uid,collection:'meta',doc_id:'c',payload:{seq:state.seq||0}});
+    const {error}=await client.from(TABLE).upsert(rows,{onConflict:'user_id,collection,doc_id'});
+    if(error) throw error;
+  }
+  async function writeOne(uid,collection,id,payload) {
+    const {error}=await client.from(TABLE).upsert({user_id:uid,collection,doc_id:String(id),payload,updated_at:new Date().toISOString()},{onConflict:'user_id,collection,doc_id'});
+    if(error) throw error;
+  }
+  function installAdapter(uid) {
+    DB={collection(path){const collection=String(path).split('/').pop();return {doc(id){return {
+      async set(payload){
+        lastWrite=Date.now();
+        if(collection==='trips'||collection==='exp'){const a=S[collection],i=a.findIndex(x=>String(x.id)===String(id));if(i<0)a.push(payload);else a[i]=payload;}
+        else if(collection==='meta'&&id==='set') S.set=Object.assign(dSet(),payload);
+        else if(collection==='meta'&&id==='c') S.seq=Number(payload.seq||0);
+        lsSave();sched();await writeOne(uid,collection,id,payload);setSt('Synced');
+      },
+      async delete(){
+        lastWrite=Date.now();
+        const {error}=await client.from(TABLE).delete().eq('user_id',uid).eq('collection',collection).eq('doc_id',String(id));
+        if(error) throw error;
+        if(collection==='trips'||collection==='exp') S[collection]=S[collection].filter(x=>String(x.id)!==String(id));
+        lsSave();sched();setSt('Synced');
+      }
+    };}};}}; B=uid+'/';
+  }
+  async function syncCloud(uid) {
+    if(uid!==activeUid||Date.now()-lastWrite<1800)return;
+    try { const rows=await getRows(uid); if(uid!==activeUid)return; const active=A; S=fromRows(rows); A=active; lsSave(); ready=true; got.t=1; got.e=1; sched(); setSt('Synced'); }
+    catch(e){console.warn('Cloud refresh failed',e);}
+  }
+  function subscribe(uid) {
+    if(channel)client.removeChannel(channel);
+    channel=client.channel('tripcalc-'+uid).on('postgres_changes',{event:'*',schema:'public',table:TABLE,filter:'user_id=eq.'+uid},()=>syncCloud(uid)).subscribe();
+  }
+  function accountCard() {
+    if(!user||!$('acc'))return;
+    $('acc').innerHTML='<div class="rw" style="align-items:center"><div style="min-width:0"><b>Account</b><div class="mu" style="overflow-wrap:anywhere">'+escA(user.email||'Google account')+'</div><div class="mu">Cloud sync enabled</div></div><button class="btn" data-auth-action="signout">Sign out</button></div>';
+    if($('sst'))$('sst').textContent='Synced to your Trip Calculator account. Trips, expenses and settings follow your login.';
+  }
+  const originalPaint=paint;
+  paint=function(){originalPaint();accountCard();};
+
+  function showApp() { gate.classList.remove('on');document.body.classList.remove('auth-mode');if($('lock'))$('lock').classList.remove('on'); }
+  function showError(m) { show('login');say(m||'Something went wrong. Please try again.',true); }
+  async function finish(userObj,state,carryActive) {
+    user=userObj;activeUid=userObj.id;loadingUid=null;
+    K='tripcalc.v1.'+userObj.id; KA='tripcalc.active.'+userObj.id;
+    if(!carryActive){try{A=JSON.parse(localStorage.getItem(KA)||'null');}catch(e){A=null;}}
+    AU={u:userObj.email||'Account'};S=state;installAdapter(userObj.id);ready=true;got.t=1;got.e=1;lsSave();
+    if(!state.__cloudLoaded){delete state.__cloudLoaded;try{await writeRows(userObj.id,state);setSt('Synced');}catch(e){console.error(e);setSt('Saved on this phone');}}
+    else {delete state.__cloudLoaded;setSt('Synced');}
+    showApp();accountCard();sched();tick();subscribe(userObj.id);
+  }
+  async function activate(session) {
+    const u=session?.user;if(!u||activeUid===u.id||loadingUid===u.id)return;
+    loadingUid=u.id;user=u;
+    try {
+      const rows=await getRows(u.id);
+      if(rows.length){const s=fromRows(rows);s.__cloudLoaded=true;await finish(u,s,false);return;}
+      let cached=null;try{cached=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');}catch(e){}
+      if(cached&&((cached.trips||[]).length||(cached.exp||[]).length)){await finish(u,Object.assign(blank(),cached),false);return;}
+      const legacy={trips:[...(S.trips||[])],exp:[...(S.exp||[])],seq:S.seq||0,tomb:S.tomb||{},dirty:0,set:JSON.parse(JSON.stringify(S.set||dSet()))};
+      if(hasLegacy(legacy)){pendingUser=u;pendingLegacy=legacy;loadingUid=null;show('migrate');return;}
+      await finish(u,blank(),false);
+    } catch(e) {
+      console.error('Account load failed',e);
+      try {const c=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');if(c){await finish(u,Object.assign(blank(),c),false);setSt('Offline · changes may not sync');return;}}catch(ignore){}
+      loadingUid=null;showError('Could not load your account data. Check your connection and try again.');
+    }
+  }
+  async function migrate() {
+    if(!pendingUser||!pendingLegacy)return;
+    say('Importing your data…');
+    try{await writeRows(pendingUser.id,pendingLegacy);await finish(pendingUser,pendingLegacy,true);pendingUser=null;pendingLegacy=null;}
+    catch(e){say('Import failed: '+(e.message||'Please try again.'),true);}
+  }
+  async function fresh() {
+    if(!pendingUser)return;
+    try{const s=blank();await writeRows(pendingUser.id,s);s.__cloudLoaded=true;await finish(pendingUser,s,false);pendingUser=null;pendingLegacy=null;}
+    catch(e){say('Could not create your account data. Please try again.',true);}
+  }
+  async function sendOtp() {
+    const em=email();if(!em)return say('Enter your email address.',true);
+    say('Sending your code…');
+    const {error}=await client.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});
+    if(error)return say(error.message,true);
+    otpEmail=em;otpType='email';tab='code';show('login');say('Code sent. Check your inbox, including spam.');
+  }
+  async function verifyOtp() {
+    const token=($('auth-code')?.value||'').trim();
+    if(!/^\d{6}$/.test(token))return say('Enter the 6-digit code from your email.',true);
+    say('Verifying…');
+    const {data,error}=await client.auth.verifyOtp({email:otpEmail||email(),token,type:otpType});
+    if(error)return say(error.message,true);
+    if(data.session)await activate(data.session);
+  }
+  async function passwordLogin() {
+    const em=email(),pw=pass();if(!em||!pw)return say('Enter your email and password.',true);
+    say('Signing in…');const {data,error}=await client.auth.signInWithPassword({email:em,password:pw});
+    if(error)return say(error.message,true);if(data.session)await activate(data.session);
+  }
+  async function signup() {
+    const em=email(),pw=pass();if(!em||!pw)return say('Enter your email and choose a password.',true);
+    if(pw.length<8)return say('Use at least 8 characters for your password.',true);
+    say('Creating your account…');const {data,error}=await client.auth.signUp({email:em,password:pw,options:{emailRedirectTo:APP_URL}});
+    if(error)return say(error.message,true);if(data.session){await activate(data.session);return;}
+    otpEmail=em;otpType='signup';tab='code';show('login');say('Check your email for the 6-digit confirmation code.');
+  }
+  async function forgot() {
+    const em=email();if(!em)return say('Enter your email address first.',true);
+    say('Sending reset email…');const {error}=await client.auth.resetPasswordForEmail(em,{redirectTo:APP_URL});
+    if(error)return say(error.message,true);say('If an account exists, a password reset email has been sent.');
+  }
+  async function updatePassword() {
+    const pw=$('auth-new-password')?.value||'';if(pw.length<8)return say('Use at least 8 characters.',true);
+    say('Updating password…');const {error}=await client.auth.updateUser({password:pw});
+    if(error)return say(error.message,true);const {data}=await client.auth.getSession();if(data.session)await activate(data.session);
+  }
+  async function google() {
+    say('Opening Google sign-in…');const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP_URL}});
+    if(error)say(error.message,true);
+  }
+  async function signout() {
+    const {error}=await client.auth.signOut();if(error)return say(error.message,true);deactivate();
+  }
+  function deactivate() {
+    if(activeUid){try{lsSave();}catch(e){}}
+    if(channel){client.removeChannel(channel);channel=null;}
+    user=null;activeUid=null;loadingUid=null;pendingUser=null;pendingLegacy=null;DB=null;B='';AU=null;A=null;S=blank();ready=false;got={};
+    document.body.classList.add('auth-mode');if($('lock'))$('lock').classList.remove('on');tab='code';otpEmail='';show('login');sched();
+  }
+  document.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-auth-action]');if(!b)return;
+    const a=b.dataset.authAction;
+    if(a==='tab-code'){tab='code';otpEmail='';show('login');}
+    else if(a==='tab-password'){tab='password';otpEmail='';show('login');}
+    else if(a==='google')await google();
+    else if(a==='send-otp')await sendOtp();
+    else if(a==='resend-otp')await sendOtp();
+    else if(a==='verify-otp')await verifyOtp();
+    else if(a==='password-login')await passwordLogin();
+    else if(a==='signup')await signup();
+    else if(a==='forgot')await forgot();
+    else if(a==='update-password')await updatePassword();
+    else if(a==='migrate')await migrate();
+    else if(a==='fresh')await fresh();
+    else if(a==='signout')await signout();
+  });
+  client.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY'){show('reset');return;}
+    if(event==='SIGNED_OUT'){deactivate();return;}
+    if(session&&['INITIAL_SESSION','SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event))setTimeout(()=>activate(session),0);
+  });
+  (async()=>{const {data,error}=await client.auth.getSession();if(error)showError(error.message);else if(data.session)await activate(data.session);else show('login');})();
+  setInterval(()=>{if(activeUid)syncCloud(activeUid);},30000);
+})();
