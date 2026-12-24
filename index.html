@@ -72,6 +72,7 @@ input[type=text],input[type=number],input[type=date],input[type=time]{width:100%
 .lt{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 .badge{font-size:12px;border-radius:99px;padding:4px 10px;background:color-mix(in srgb,var(--acx) 18%,transparent)}
 .lf{font-size:clamp(46px,15vw,70px);font-weight:800;line-height:1;margin:28px 0 8px;letter-spacing:-.02em}
+.live-trip-name{font-size:clamp(25px,7vw,30px);font-weight:850;line-height:1.2;letter-spacing:-.025em;margin-top:22px}.live-start-time{font-size:17px;font-weight:700;line-height:1.35;margin-top:7px;opacity:.92}
 .lsub{font-size:34px;font-weight:700;opacity:.9}
 .glass{background:color-mix(in srgb,var(--acx) 14%,transparent);border-radius:18px;padding:14px;margin-top:20px}
 .glass input{background:color-mix(in srgb,var(--acx) 14%,transparent);border:0;color:var(--acx);margin-top:8px}
@@ -255,7 +256,7 @@ input,select{accent-color:var(--ac)}
 
 <div id="live"><div class="lw">
 <div class="lt"><span><span class="dot"></span> Trip in progress</span><span class="badge" id="lbad">Day rate</span></div>
-<div class="mu" style="color:inherit;opacity:.85;margin-top:18px" id="lnm"></div>
+<div id="lnm"><div class="live-trip-name"></div><div class="live-start-time"></div></div>
 <div class="lf" id="lf">MVR 0</div>
 <div class="lsub" id="lt">00:00</div>
 <div class="seg2" id="lrs"></div>
@@ -429,7 +430,7 @@ function tick(){
   if(!live)return;
   setT($('lf'),tot,1);setT($('lt'),el);setH($('lb'),lines(r,A.xc||0));
   setT($('lbad'),p.night?(isNight(tod(nm))?'Night rate':'Day rate'):p.name);
-  setT($('lnm'),(A.name||'Trip')+' · started '+tms(new Date(A.S)));
+  setH($('lnm'),`<div class="live-trip-name">${esc(A.name||'Trip')}</div><div class="live-start-time">Started ${esc(tms(new Date(A.S)))}</div>`);
   setH($('lrs'),S.set.plans.map(x=>`<button data-act="rp" data-id="${esc(x.id)}" class="${x.id===A.type?'on':''}">${esc(x.name)}</button>`).join(''));
 }
 function syncX(){$('xi').value=A.xc||'';$('xdi').value=A.xd||''}
