@@ -136,6 +136,17 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 .qtabs{display:flex;gap:8px;margin:12px 0}
 .qtabs button{flex:1;min-height:48px;padding:13px 16px;font-weight:750;font-size:14px}
 .qmine{background:var(--soft);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+#qhome{border-color:color-mix(in srgb,var(--q-accent) 38%,var(--bd));background:color-mix(in srgb,var(--q-accent) 5%,var(--card))}
+:root{--q-accent:#587f7a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--q-accent:#91b8b0}}
+:root[data-theme="dark"]{--q-accent:#91b8b0}
+.qhome-state{display:flex;align-items:center;gap:10px}
+.qhome-state strong{font-size:32px;line-height:1.1;letter-spacing:-.03em;color:var(--q-accent)}
+.qhome-badge{font-size:12px;font-weight:700;color:var(--q-accent);background:color-mix(in srgb,var(--q-accent) 13%,var(--card));border:1px solid color-mix(in srgb,var(--q-accent) 24%,var(--bd));border-radius:99px;padding:5px 10px}
+.qhome-label{font-size:13px;font-weight:800;color:var(--q-accent)}
+.qhome-note{font-size:12px;color:var(--mu)}
+.qhome-state.called{align-items:flex-start;flex-direction:column;gap:3px}
+
 .qmine.called{border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
 .qempty{padding:18px;text-align:center;color:var(--mu)}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -610,7 +621,7 @@ function qrender(){
   else if(idx>=0){const item=list[idx];setH(p,'<div class="mu">YOUR CURRENT POSITION</div><div class="rw" style="align-items:center"><div><div class="big">#'+(idx+1)+'</div><div class="qplate">'+esc(QVEH.type)+' · '+esc(item.short_code)+'</div></div><span class="qtag">In queue</span></div><div class="mu">Queue number '+(idx+1)+(item.slot_number!=null?' · Slot '+esc(item.slot_number):'')+'</div>')}
   else if(QD)setH(p,'<div class="qplate">'+esc(QVEH.type)+' · '+esc(QVEH.code)+'</div><div class="mu">Not currently listed in the '+esc(QVEH.type.toLowerCase())+' queue.</div>');
   else setH(p,'<div class="mu">Waiting for queue data…</div>');
-  const home=$('qhome');if(home){home.hidden=!QVEH.code;const hd=$('qhomedetail');if(hd)hd.innerHTML=p.innerHTML;const hs=$('qhomestatus');if(hs)hs.textContent=QVEH.code?QVEH.type+' · '+QVEH.code:'Your current queue position';}
+  const home=$('qhome');if(home){home.hidden=!QVEH.code;const hd=$('qhomedetail');if(hd){if(called)hd.innerHTML='<div class="qhome-state called"><span class="qhome-label">CALLED'+(qcalledAgo(qcalledEntry())?' · '+esc(qcalledAgo(qcalledEntry()))+' ago':'')+'</span><span class="qhome-note">Proceed when directed</span></div>';else if(idx>=0)hd.innerHTML='<div class="qhome-state"><strong>#'+(idx+1)+'</strong><span class="qhome-badge">In queue</span></div>';else if(QD)hd.innerHTML='<div class="qhome-note">Not currently in the queue</div>';else hd.innerHTML='<div class="qhome-note">Waiting for queue data…</div>';}const hs=$('qhomestatus');if(hs)hs.textContent=QVEH.type+' · '+QVEH.code;}
   const hist=$('qhistory');if(hist){hist.innerHTML=QHISTORY.length?QHISTORY.slice(0,30).map(h=>'<div class="qhist"><span><b>'+esc(h.label)+'</b></span><time>'+esc(new Date(h.at).toLocaleString())+'</time></div>').join(''):'<div class="mu">No queue changes recorded yet.</div>'}
   document.querySelector('[data-act="qalerts"]')?.classList.toggle('on',QALERT);document.querySelector('[data-act="qposalerts"]')?.classList.toggle('on',QPOSALERT);
   const rows=qrows(QTYPE);setT($('qcount'),rows.length+' '+(QTYPE==='Lorry'?'lorries':'pickups')+' in queue');
