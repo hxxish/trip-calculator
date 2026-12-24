@@ -8,7 +8,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   let user = null, activeUid = null, loadingUid = null, pendingUser = null, pendingLegacy = null;
-  let otpEmail = '', otpType = 'email', tab = 'code', channel = null, lastWrite = 0;
+  let otpEmail = '', otpType = 'email', tab = 'code', channel = null, lastWrite = 0, pendingWrites = [];
 
   const css = document.createElement('style');
   css.textContent = 'body.auth-mode .w,body.auth-mode #nav,body.auth-mode #live{visibility:hidden}' +
@@ -91,19 +91,34 @@
         if(collection==='trips'||collection==='exp'){const a=S[collection],i=a.findIndex(x=>String(x.id)===String(id));if(i<0)a.push(payload);else a[i]=payload;}
         else if(collection==='meta'&&id==='set') S.set=Object.assign(dSet(),payload);
         else if(collection==='meta'&&id==='c') S.seq=Number(payload.seq||0);
-        lsSave();sched();await writeOne(uid,collection,id,payload);setSt('Synced');
+        lsSave();sched();
+        try{await writeOne(uid,collection,id,payload);setSt('Synced');}
+        catch(e){pendingWrites.push({op:'set',collection,id:String(id),payload});savePending(uid);setSt('Offline · pending sync');throw e;}
       },
       async delete(){
         lastWrite=Date.now();
-        const {error}=await client.from(TABLE).delete().eq('user_id',uid).eq('collection',collection).eq('doc_id',String(id));
-        if(error) throw error;
         if(collection==='trips'||collection==='exp') S[collection]=S[collection].filter(x=>String(x.id)!==String(id));
-        lsSave();sched();setSt('Synced');
+        lsSave();sched();
+        try{const {error}=await client.from(TABLE).delete().eq('user_id',uid).eq('collection',collection).eq('doc_id',String(id));if(error)throw error;setSt('Synced');}
+        catch(e){pendingWrites.push({op:'delete',collection,id:String(id)});savePending(uid);setSt('Offline · pending sync');throw e;}
       }
     };}};}}; B=uid+'/';
   }
+  function savePending(uid){try{localStorage.setItem('tripcalc.pending.'+uid,JSON.stringify(pendingWrites));}catch(e){}}
+  async function flushPending(uid){
+    if(!navigator.onLine||!pendingWrites.length)return;
+    const left=[];
+    for(const item of pendingWrites){
+      try{
+        if(item.op==='set')await writeOne(uid,item.collection,item.id,item.payload);
+        else {const {error}=await client.from(TABLE).delete().eq('user_id',uid).eq('collection',item.collection).eq('doc_id',item.id);if(error)throw error;}
+      }catch(e){left.push(item);}
+    }
+    pendingWrites=left;savePending(uid);
+    if(!pendingWrites.length)setSt('Synced');else setSt('Offline · pending sync');
+  }
   async function syncCloud(uid) {
-    if(uid!==activeUid||Date.now()-lastWrite<1800)return;
+    if(uid!==activeUid||pendingWrites.length||Date.now()-lastWrite<1800)return;
     try { const rows=await getRows(uid); if(uid!==activeUid)return; const active=A; S=fromRows(rows); A=active; lsSave(); ready=true; got.t=1; got.e=1; sched(); setSt('Synced'); }
     catch(e){console.warn('Cloud refresh failed',e);}
   }
@@ -134,10 +149,12 @@
     const u=session?.user;if(!u||activeUid===u.id||loadingUid===u.id)return;
     loadingUid=u.id;user=u;
     try {
+      pendingWrites=[];try{pendingWrites=JSON.parse(localStorage.getItem('tripcalc.pending.'+u.id)||'[]');}catch(e){}
+      await flushPending(u.id);
       const rows=await getRows(u.id);
       if(rows.length){const s=fromRows(rows);s.__cloudLoaded=true;await finish(u,s,false);return;}
       let cached=null;try{cached=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');}catch(e){}
-      if(cached&&((cached.trips||[]).length||(cached.exp||[]).length)){await finish(u,Object.assign(blank(),cached),false);return;}
+      if(cached&&hasLegacy(cached)){await finish(u,Object.assign(blank(),cached),false);return;}
       const legacy={trips:[...(S.trips||[])],exp:[...(S.exp||[])],seq:S.seq||0,tomb:S.tomb||{},dirty:0,set:JSON.parse(JSON.stringify(S.set||dSet()))};
       if(hasLegacy(legacy)){pendingUser=u;pendingLegacy=legacy;loadingUid=null;show('migrate');return;}
       await finish(u,blank(),false);
@@ -150,7 +167,7 @@
   async function migrate() {
     if(!pendingUser||!pendingLegacy)return;
     say('Importing your data…');
-    try{await writeRows(pendingUser.id,pendingLegacy);await finish(pendingUser,pendingLegacy,true);pendingUser=null;pendingLegacy=null;}
+    try{await writeRows(pendingUser.id,pendingLegacy);pendingLegacy.__cloudLoaded=true;await finish(pendingUser,pendingLegacy,true);pendingUser=null;pendingLegacy=null;}
     catch(e){say('Import failed: '+(e.message||'Please try again.'),true);}
   }
   async function fresh() {
@@ -231,5 +248,6 @@
     if(session&&['INITIAL_SESSION','SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event))setTimeout(()=>activate(session),0);
   });
   (async()=>{const {data,error}=await client.auth.getSession();if(error)showError(error.message);else if(data.session)await activate(data.session);else show('login');})();
-  setInterval(()=>{if(activeUid)syncCloud(activeUid);},30000);
+  window.addEventListener('online',()=>{if(activeUid)flushPending(activeUid);});
+  setInterval(()=>{if(activeUid){if(pendingWrites.length)flushPending(activeUid);else syncCloud(activeUid);}},15000);
 })();
