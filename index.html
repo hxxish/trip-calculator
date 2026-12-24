@@ -192,7 +192,8 @@ input,select{accent-color:var(--ac)}
 <div id="hr" hidden><div class="hl"><span class="dot"></span>Trip in progress · <span id="hrt">00:00</span></div><div class="hf" id="hrf">MVR 0</div><button class="start" data-act="open">Open trip</button></div>
 </div>
 <div class="tiles"><div class="tile"><span>Trips today</span><b id="t1">–</b></div><div class="tile"><span>Earned today</span><b id="t2">–</b></div><div class="tile"><span>Month profit</span><b id="t3">–</b></div></div>
-<div class="card" id="rmd" hidden><b>Reminder</b><div class="mu" id="rmdt"></div></div>
+<div class="card" id="rmd" hidden><b>Vehicle reminder</b><div class="mu" id="rmdt"></div></div>
+<div class="card rw" id="bkrem" hidden style="align-items:center"><div><b>Time to back up your records</b><div class="mu">Keep a copy in case you change phones.</div></div><button class="btn" data-act="bk">Back up</button></div>
  <div class="card" id="qhome" hidden><div class="rw" style="align-items:center"><div><b>Port Authority queue</b><div class="mu" id="qhomestatus">Your current queue position</div></div><button class="lnk" data-go="queue">Open queue</button></div><div id="qhomedetail" style="margin-top:8px"></div></div>
 <div class="card"><div class="rw"><b>Today’s goal</b><b id="gv">MVR 0</b></div><div class="bar"><i id="gb"></i></div><div class="mu" id="gt"></div><div class="mu" id="gm" style="margin-top:2px"></div></div>
 <div class="card rw" id="ow" hidden style="align-items:center"><div><b>Owed to you</b><div class="mu" id="owt"></div></div><button class="btn" data-act="owed">View</button></div>
@@ -225,11 +226,11 @@ input,select{accent-color:var(--ac)}
 
 <section class="scr" id="s-trips"><div class="top"><h1>Trips</h1><button class="lnk" data-act="manual">+ Add past trip</button></div>
 <div class="mn"><button data-m="-1" aria-label="Previous month">‹</button><b id="ml1"></b><button data-m="1" aria-label="Next month">›</button></div>
-<div class="srch"><input type="text" id="q" placeholder="Search all trips" autocomplete="off"><button class="chipb" id="fub" data-act="fu">Unpaid</button></div><p class="mu" id="ts"></p><div id="tl"></div></section>
+<div class="srch"><input type="text" id="q" placeholder="Search all trips" autocomplete="off"></div><div class="ar" style="margin:0 0 8px"><button class="chipb on" id="fall" data-act="filter" data-id="all">All</button><button class="chipb" id="fpaid" data-act="filter" data-id="paid">Paid</button><button class="chipb" id="funpaid" data-act="filter" data-id="unpaid">Unpaid</button></div><p class="mu" id="ts"></p><div id="tl"></div></section>
 
 <section class="scr" id="s-money"><h1>Money</h1>
 <div class="mn"><button data-m="-1" aria-label="Previous month">‹</button><b id="ml2"></b><button data-m="1" aria-label="Next month">›</button></div>
-<div class="g2" id="ms"></div>
+<div class="g2" id="ms"></div><div class="mu" id="mcompare" style="margin:-2px 0 14px"></div><button class="btn" data-act="monthlyReport" style="width:100%;margin-bottom:16px">Export monthly report (PDF)</button>
 <div class="rw" style="margin:6px 0 8px"><h3>Expenses</h3><button class="lnk" data-act="exp">+ Add expense</button></div>
 <div id="xl"></div></section>
 
@@ -242,6 +243,7 @@ input,select{accent-color:var(--ac)}
 <div class="rw" style="margin:6px 0 4px"><h3>Monthly costs</h3><button class="lnk" data-act="cadd">+ Add cost</button></div><p class="mu" id="sct" style="margin:0 0 8px"></p><div id="scl"></div>
 <h3 style="margin:10px 0 8px">Backup and sync</h3>
 <div class="card"><div class="r2"><button class="btn" data-act="bk">Export backup</button><button class="btn" data-act="imp">Import backup</button></div>
+<div class="rw" style="align-items:center;margin-top:14px"><div><b>Backup reminders</b><div class="mu">A gentle reminder every 30 days.</div></div><button class="chipb" id="bktoggle" data-act="backupToggle">Off</button></div>
 <div class="mu" id="sst" style="margin-top:12px"></div></div>
 </section>
 </div>
@@ -293,7 +295,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 const DEF=[{id:'st',name:'Pickup standard',veh:'Pickup',base:420,pm:7,night:1,nb:600,npm:10},{id:'sp',name:'Pickup special',veh:'Pickup',base:660,pm:11,night:0,nb:0,npm:0}];
 const dSet=()=>({plans:DEF.map(p=>({...p})),cats:[{id:'rent',name:'Pickup rent',amt:0}],name:'',u:0});
-let S={trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()},DB=null,B='',ready=false,got={},tab='home',mon=today().slice(0,7),live=false,A=null,raf=0,fu=false,Qs='',sy={},syncing=0,sty,WL=null;
+let S={trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()},DB=null,B='',ready=false,got={},tab='home',mon=today().slice(0,7),live=false,A=null,raf=0,payFilter='all',Qs='',sy={},syncing=0,sty,WL=null;
 let MODE='',EID=null,XID=null,DP=null,UN=null,TH='auto',AU=null,fails=0,lastHide=0;
 
 let Q_SCOPE='guest',KQ='tripcalc.portqueue.guest.vehicle';
@@ -409,10 +411,13 @@ function merge(o){
   if((o.seq||0)>S.seq){S.seq=o.seq;ch=true}
   return ch;
 }
+function backupOn(){try{return localStorage.getItem('tripcalc.backup-reminder')==='1'}catch(e){return false}}
+function backupDue(){let t=0;try{t=+(localStorage.getItem('tripcalc.last-backup')||0)}catch(e){}return !t||Date.now()-t>=30*864e5}
 function exportD(){
   const b=new Blob([JSON.stringify(pay(),null,1)],{type:'application/json'}),a=document.createElement('a');
   a.href=URL.createObjectURL(b);a.download='trip-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved');
+  try{localStorage.setItem('tripcalc.last-backup',String(Date.now()))}catch(e){}
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved');sched();
 }
 async function restore(o){
   if(DB){for(const k of ['trips','exp'])for(const x of o[k]||[])await put(k,x);if(o.set&&o.set.plans){S.set=Object.assign(dSet(),o.set);await saveSet()}}
@@ -516,6 +521,20 @@ function pdfFrom(c){
   obj(`5 0 obj<</Length ${cs.length}>>stream\n${cs}\nendstream endobj\n`);
   const xr=len;add('xref\n0 6\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
   return new Blob(parts,{type:'application/pdf'});
+}
+function monthlyReport(){
+  const trips=S.trips.filter(inM).sort(cmp),expenses=S.exp.filter(inM),income=trips.reduce((a,t)=>a+t.total,0),cost=expenses.reduce((a,x)=>a+x.amt,0),profit=income-cost,minutes=trips.reduce((a,t)=>a+t.dur,0),unpaid=trips.filter(t=>t.paid===false).reduce((a,t)=>a+t.total,0);
+  const W=900,H=Math.max(1120,520+Math.min(trips.length,18)*46+Math.min(expenses.length,10)*38),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--bg').trim(),card=cs.getPropertyValue('--card').trim(),tx=cs.getPropertyValue('--tx').trim(),mu=cs.getPropertyValue('--mu').trim(),ac=cs.getPropertyValue('--ac').trim(),bd=cs.getPropertyValue('--bd').trim();
+  x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,190);x.fillStyle='#ffffff';x.font='700 28px sans-serif';x.fillText('TRIP CALCULATOR',56,62);x.font='700 46px sans-serif';x.fillText(new Date(+mon.slice(0,4),+mon.slice(5)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}),56,125);x.font='20px sans-serif';x.fillText('Monthly earnings report',56,160);
+  const box=(xx,yy,w,h,label,value)=>{x.fillStyle=card;x.fillRect(xx,yy,w,h);x.strokeStyle=bd;x.strokeRect(xx,yy,w,h);x.fillStyle=mu;x.font='18px sans-serif';x.fillText(label,xx+20,yy+34);x.fillStyle=tx;x.font='700 28px sans-serif';x.fillText(value,xx+20,yy+76)};
+  box(56,220,250,112,'Income',money(income));box(325,220,250,112,'Expenses',money(cost));box(594,220,250,112,'Profit',money(profit));box(56,350,250,112,'Trips',String(trips.length));box(325,350,250,112,'Trip time',Math.floor(minutes/60)+'h '+(minutes%60)+'m');box(594,350,250,112,'Unpaid',money(unpaid));
+  let y=520;x.fillStyle=tx;x.font='700 24px sans-serif';x.fillText('Trip records',56,y);y+=24;x.strokeStyle=bd;x.beginPath();x.moveTo(56,y);x.lineTo(844,y);x.stroke();y+=30;
+  x.font='17px sans-serif';for(const t of trips.slice(0,18)){x.fillStyle=tx;x.fillText((t.date+'  '+t.a+'–'+t.b+'  '+(t.name||'Trip')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(t.total)+(t.paid===false?' · UNPAID':''),844,y);x.textAlign='left';y+=46}
+  if(!trips.length){x.fillStyle=mu;x.fillText('No trips recorded this month.',56,y);y+=40}
+  y+=18;x.fillStyle=tx;x.font='700 24px sans-serif';x.fillText('Expenses',56,y);y+=34;x.font='17px sans-serif';for(const e of expenses.slice(0,10)){x.fillStyle=tx;x.fillText((e.date+'  '+(e.label||'Expense')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(e.amt),844,y);x.textAlign='left';y+=38}
+  if(!expenses.length){x.fillStyle=mu;x.fillText('No expenses recorded this month.',56,y)}
+  x.fillStyle=mu;x.font='14px sans-serif';x.fillText('Generated '+new Date().toLocaleString(),56,H-28);
+  shareFile(pdfFrom(c),'trip-report-'+mon+'.pdf','application/pdf');
 }
 async function shareFile(blob,name,type){
   const f=new File([blob],name,{type});
@@ -712,12 +731,14 @@ function paint(){
   const ml=new Date(+mon.slice(0,4),+mon.slice(5)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   setT($('ml1'),ml);setT($('ml2'),ml);
   const mt=S.trips.filter(inM),es=S.exp.filter(inM).sort((a,b)=>b.date.localeCompare(a.date)),m=agg(mt),ex=es.reduce((s,x)=>s+x.amt,0);
-  const list=S.trips.filter(t=>(Qs?hit(t):inM(t))&&(!fu||t.paid===false)).sort(cmp);
-  $('fub').classList.toggle('on',fu);
+  const list=S.trips.filter(t=>(Qs?hit(t):inM(t))&&(payFilter==='all'||(payFilter==='unpaid'?t.paid===false:t.paid!==false))).sort(cmp);
+  ['all','paid','unpaid'].forEach(k=>{const e=$('f'+(k==='all'?'all':k));if(e)e.classList.toggle('on',payFilter===k)});
   setT($('ts'),Qs?list.length+' matching trips':`${m.n} trips · ${m.min.toLocaleString('en-US')} min · ${money(m.inc)}`);
   setH($('tl'),!ready?'<div class="empty">Loading…</div>':list.length?list.map(tcard).join(''):'<div class="empty">No trips found.</div>');
   const T=(l,b,x)=>`<div class="tile"${x?' style="grid-column:1/-1"':''}><span>${l}</span><b${x?' style="font-size:28px;color:var(--ac)"':''}>${b}</b></div>`;
   setH($('ms'),T('Monthly profit',money(m.inc-ex),1)+T('Trips',m.n)+T('Trip minutes',m.min.toLocaleString('en-US'))+T('Income',money(m.inc))+T('Expenses',money(ex))+T('Extra costs (in income)',money(m.xc),1)+T('Unpaid, all trips',money(ow),1));
+  const prevDate=new Date(+mon.slice(0,4),+mon.slice(5)-2,1),prevKey=dts(prevDate).slice(0,7),prevTrips=S.trips.filter(t=>t.date.slice(0,7)===prevKey),prevExpenses=S.exp.filter(x=>x.date.slice(0,7)===prevKey).reduce((a,x)=>a+x.amt,0),prevProfit=prevTrips.reduce((a,x)=>a+x.total,0)-prevExpenses,profit=m.inc-ex;
+  const delta=profit-prevProfit;$('mcompare').textContent=prevTrips.length||prevExpenses?'Compared with '+prevDate.toLocaleDateString('en-US',{month:'long'})+': '+(delta>=0?'up ':'down ')+money(Math.abs(delta))+' in profit.':'No previous-month data to compare yet.');
   setH($('xl'),es.length?es.map(x=>`<div class="card"><div class="rw"><b>${esc(x.label||'Expense')}</b><b>${money(x.amt)}</b></div><div class="mu">${esc(x.date)}</div><div class="ar"><button class="del e" data-act="eedit" data-id="${esc(x.id)}">Edit</button><button class="del" data-k="exp" data-id="${esc(x.id)}">Delete</button></div></div>`).join(''):'<div class="empty">No expenses this month.</div>');
   setT($('sn'),S.set.name||'Not set');
   setH($('spl'),S.set.plans.map(p=>`<div class="card"><div class="rw"><b>${esc(p.name)}</b><span class="mu">${esc(p.veh)}</span></div><div class="mu">${fR(p.base)} first hour · ${fR(p.pm)}/min${p.night?` · night ${fR(p.nb)} + ${fR(p.npm)}/min`:''}</div>${bts('pedit','plans',p.id,p.id!=='st')}</div>`).join(''));
@@ -727,6 +748,7 @@ function paint(){
   const ve=S.set.veh||{};
   const rem=[['Registration',ve.reg],['Insurance',ve.ins]].filter(a=>a[1]).map(a=>[a[0],Math.ceil((new Date(a[1]+'T00:00:00')-new Date().setHours(0,0,0,0))/864e5)]).filter(a=>a[1]<=30);
   $('rmd').hidden=!rem.length;setH($('rmdt'),rem.map(a=>`${a[0]} ${a[1]<0?'expired '+(-a[1])+' days ago':a[1]===0?'expires today':'expires in '+a[1]+' days'}`).join('<br>'));
+  $('bkrem').hidden=!(backupOn()&&backupDue());$('bktoggle').textContent=backupOn()?'On':'Off';$('bktoggle').classList.toggle('on',backupOn());
   setH($('veh'),ve.plate||ve.name?`<div class="rw"><b>${esc(ve.name||'Vehicle')}</b><span class="mu">${esc(ve.plate||'')}</span></div><div class="mu">${esc(ve.driver||'No driver set')}${ve.biz?' · '+esc(ve.biz):''}</div>`:'<div class="mu">Add your vehicle, driver and business details. They appear on every bill.</div>');
   setH($('acc'),AU?`<div class="rw" style="align-items:center"><div><b>${esc(AU.u)}</b><div class="mu">Login is on for this phone</div></div><button class="btn" data-act="lockn">Lock</button></div><div class="ar"><button class="del e" data-act="lchg">Change PIN</button><button class="del" data-act="lrem">Remove login</button></div>`:'<div class="rw" style="align-items:center"><div><b>Login</b><div class="mu">Protect the app with a username and PIN</div></div><button class="btn" data-act="lnew">Set up</button></div>');
   document.querySelectorAll('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.id===TH));
@@ -735,7 +757,7 @@ function paint(){
 
 /* Events */
 const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=>t.id===id))},msave,exp(){sExp()},eedit(id){sExp(S.exp.find(x=>x.id===id))},esave,close:closeS,end:sEnd,fsave:finish,
-  bill:sBill,veh:sVeh,
+  bill:sBill,veh:sVeh,monthlyReport,
   bimg(id){billC(billD(S.trips.find(x=>x.id===id))).toBlob(b=>shareFile(b,'bill-'+id+'.png','image/png'),'image/png')},
   bpdf(id){shareFile(pdfFrom(billC(billD(S.trips.find(x=>x.id===id)))),'bill-'+id+'.pdf','application/pdf')},
   vsave(){const g=i=>$(i).value.trim();S.set.veh={name:g('f-vn'),plate:g('f-vp'),driver:g('f-vd'),dphone:g('f-vq'),biz:g('f-vb'),bphone:g('f-vt'),reg:$('f-vr').value,ins:$('f-vi').value};saveSet();closeS()},
@@ -743,7 +765,7 @@ const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=
   copy(id){copyT(billT(S.trips.find(t=>t.id===id)))},
   paid(id){put('trips',Object.assign({},S.trips.find(t=>t.id===id),{paid:true}))},
   undo(){const f=UN;UN=null;$('toast').classList.remove('on');f&&f()},
-  fu(){fu=!fu;sched()},owed(){fu=true;tab='trips';sched();scrollTo(0,0)},
+  filter(id){payFilter=id;sched()},backupToggle(){try{localStorage.setItem('tripcalc.backup-reminder',backupOn()?'0':'1')}catch(e){}sched();toast(backupOn()?'Backup reminders enabled':'Backup reminders off')},owed(){payFilter='unpaid';tab='trips';sched();scrollTo(0,0)},
   name:sName,nsave(){S.set.name=$('f-n').value.trim();saveSet();closeS()},
   padd(){sPlan()},pedit:sPlan,psave,cadd(){sCat()},cedit:sCat,csave,
   bk:exportD,imp(){$('imp').click()},
@@ -774,7 +796,12 @@ document.addEventListener('input',e=>{
   else if(i&&i.startsWith('f-'))mprev();
 });
 document.addEventListener('change',e=>{if(e.target.name==='rt')mprev()});
-document.addEventListener('visibilitychange',()=>{tick();sched();wl();if(document.visibilityState==='visible'&&QVEH.code&&tab==='queue')qpoll();if(document.visibilityState==='hidden')lastHide=Date.now();else if(AU&&lastHide&&Date.now()-lastHide>3e5)lockNow()});
+document.addEventListener('visibilitychange',()=>{if(A)saveA();tick();sched();wl();if(document.visibilityState==='visible'&&QVEH.code&&tab==='queue')qpoll();if(document.visibilityState==='hidden')lastHide=Date.now();else if(AU&&lastHide&&Date.now()-lastHide>3e5)lockNow()});
+addEventListener('beforeunload',e=>{if(A){saveA();e.preventDefault();e.returnValue=''}});
+addEventListener('pagehide',()=>{if(A)saveA()});
+addEventListener('pageshow',()=>{if(A){live=true;tick();sched();wl()}});
+addEventListener('offline',()=>setSt('Offline · saved on this phone'));
+addEventListener('online',()=>setSt('Reconnecting…'));
 $('imp').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{await restore(JSON.parse(await f.text()));toast('Backup restored')}catch(x){toast('That file could not be read')}
