@@ -123,6 +123,10 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
+/* Trip list hierarchy */
+.trip-name{font-size:17px;line-height:1.25;letter-spacing:-.01em}
+.trip-meta{font-size:14px;line-height:1.45;margin-top:3px}
+
 /* Port Authority live queue */
 .qstat{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:12px}
 .qdot{width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
@@ -682,8 +686,8 @@ const agg=l=>({n:l.length,min:l.reduce((s,t)=>s+t.dur,0),inc:l.reduce((s,t)=>s+t
 const inM=x=>x.date.slice(0,7)===mon;
 const hit=t=>[t.name,t.id,t.cust,t.xd,t.date,t.pn].join(' ').toLowerCase().includes(Qs);
 const v=x=>ready?x:'–';
-const mini=t=>`<div class="card"><div class="rw"><b>${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu">${esc(t.date)} · ${esc(t.a)}–${esc(t.b)} · ${t.dur} min${t.paid===false?' · Unpaid':''}</div></div>`;
-const tcard=t=>`<div class="card"><div class="rw"><b>${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu">${esc(t.id)} · ${esc(t.date)} · ${esc(t.a)}–${esc(t.b)}${t.next?' (+1d)':''} · ${t.dur} min · ${esc(pName(t))}</div>${t.cust?`<div class="mu">Customer: ${esc(t.cust)}</div>`:''}${t.xc?`<div class="mu">Extra ${money(t.xc)}${t.xd?' · '+esc(t.xd):''}</div>`:''}<div class="ar">${t.paid===false?`<span class="bdg">Unpaid</span><button class="del e" data-act="paid" data-id="${esc(t.id)}">Mark paid</button>`:''}<button class="del e" data-act="edit" data-id="${esc(t.id)}">Edit</button><button class="del e" data-act="bill" data-id="${esc(t.id)}">Bill</button><button class="del" data-k="trips" data-id="${esc(t.id)}">Delete</button></div></div>`;
+const mini=t=>`<div class="card"><div class="rw"><b class="trip-name">${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu trip-meta">${esc(t.date)} · ${esc(t.a)}–${esc(t.b)} · ${t.dur} min${t.paid===false?' · Unpaid':''}</div></div>`;
+const tcard=t=>`<div class="card"><div class="rw"><b class="trip-name">${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu trip-meta">${esc(t.id)} · ${esc(t.date)} · ${esc(t.a)}–${esc(t.b)}${t.next?' (+1d)':''} · ${t.dur} min · ${esc(pName(t))}</div>${t.cust?`<div class="mu">Customer: ${esc(t.cust)}</div>`:''}${t.xc?`<div class="mu">Extra ${money(t.xc)}${t.xd?' · '+esc(t.xd):''}</div>`:''}<div class="ar">${t.paid===false?`<span class="bdg">Unpaid</span><button class="del e" data-act="paid" data-id="${esc(t.id)}">Mark paid</button>`:''}<button class="del e" data-act="edit" data-id="${esc(t.id)}">Edit</button><button class="del e" data-act="bill" data-id="${esc(t.id)}">Bill</button><button class="del" data-k="trips" data-id="${esc(t.id)}">Delete</button></div></div>`;
 const bts=(a,k,id,del)=>`<div class="ar"><button class="del e" data-act="${a}" data-id="${esc(id)}">Edit</button>${del?`<button class="del" data-k="${k}" data-id="${esc(id)}">Delete</button>`:''}</div>`;
 function paint(){
   raf=0;
