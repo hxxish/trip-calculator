@@ -257,10 +257,21 @@ const dSet=()=>({plans:DEF.map(p=>({...p})),cats:[{id:'rent',name:'Pickup rent',
 let S={trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()},DB=null,B='',ready=false,got={},tab='home',mon=today().slice(0,7),live=false,A=null,raf=0,fu=false,Qs='',sy={},syncing=0,sty,WL=null;
 let MODE='',EID=null,XID=null,DP=null,UN=null,TH='auto',AU=null,fails=0,lastHide=0;
 
-const KQ='tripcalc.portqueue.vehicle';
+let Q_SCOPE='guest',KQ='tripcalc.portqueue.guest.vehicle';
 let QD=null, QTYPE='Lorry', QVEH={type:'',code:''}, QSTATUS='Connecting…', QUPDATED=null, QBUSY=false, QALERT=false, QPOSALERT=false, QPREVCALLED=false, QPREVPOS=null, QERROR='';
-const KQH='tripcalc.portqueue.history',KQPA='tripcalc.portqueue.position-alerts',KQCA='tripcalc.portqueue.call-alerts',KQSTATE='tripcalc.portqueue.last-state';
+let KQH='tripcalc.portqueue.guest.history',KQPA='tripcalc.portqueue.guest.position-alerts',KQCA='tripcalc.portqueue.guest.call-alerts',KQSTATE='tripcalc.portqueue.guest.last-state';
 let QHISTORY=[], QLASTSTATE=null;
+function setQueueScope(uid){
+  const next=uid||'guest';if(next===Q_SCOPE)return;Q_SCOPE=next;
+  const p='tripcalc.portqueue.'+next+'.';KQ=p+'vehicle';KQH=p+'history';KQPA=p+'position-alerts';KQCA=p+'call-alerts';KQSTATE=p+'last-state';
+  QVEH={type:'',code:''};QHISTORY=[];QLASTSTATE=null;QPREVCALLED=false;QPREVPOS=null;QALERT=false;QPOSALERT=false;
+  try{QHISTORY=JSON.parse(localStorage.getItem(KQH)||'[]')}catch(e){}
+  try{QVEH=JSON.parse(localStorage.getItem(KQ)||'null')||QVEH;QLASTSTATE=JSON.parse(localStorage.getItem(KQSTATE)||'null');QPOSALERT=localStorage.getItem(KQPA)==='1';QALERT=localStorage.getItem(KQCA)==='1'}catch(e){}
+  if(QLASTSTATE&&QLASTSTATE.vehicle===QVEH.type+'|'+qnorm(QVEH.code)){QPREVCALLED=!!QLASTSTATE.called;QPREVPOS=QLASTSTATE.position;}
+  if($('qtype'))$('qtype').value=QVEH.type||'Lorry';if($('qcode'))$('qcode').value=QVEH.code||'';
+  qrender();if(QVEH.code)qpoll();
+}
+window.addEventListener('tripcalc-account-change',e=>setQueueScope(e.detail?.uid||null));
 try{QHISTORY=JSON.parse(localStorage.getItem(KQH)||'[]')}catch(e){QHISTORY=[]}
 let sawTrackingStart=false;
 QHISTORY=QHISTORY.filter(h=>{if(!h.label||!h.label.startsWith('Tracking started ·'))return true;if(sawTrackingStart)return false;sawTrackingStart=true;return true});
