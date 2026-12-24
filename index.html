@@ -531,14 +531,14 @@ function pdfFrom(c){
 }
 function monthlyReport(){
   const trips=S.trips.filter(inM).sort(cmp),expenses=S.exp.filter(inM),income=trips.reduce((a,t)=>a+t.total,0),cost=expenses.reduce((a,x)=>a+x.amt,0),profit=income-cost,minutes=trips.reduce((a,t)=>a+t.dur,0),unpaid=trips.filter(t=>t.paid===false).reduce((a,t)=>a+t.total,0);
-  const W=900,H=Math.max(1120,760+Math.min(trips.length,18)*46+Math.min(expenses.length,10)*38),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--bg').trim(),card=cs.getPropertyValue('--card').trim(),tx=cs.getPropertyValue('--tx').trim(),mu=cs.getPropertyValue('--mu').trim(),ac=cs.getPropertyValue('--ac').trim(),bd=cs.getPropertyValue('--bd').trim();
+  const W=900,H=Math.max(1120,760+trips.length*46+expenses.length*38),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--bg').trim(),card=cs.getPropertyValue('--card').trim(),tx=cs.getPropertyValue('--tx').trim(),mu=cs.getPropertyValue('--mu').trim(),ac=cs.getPropertyValue('--ac').trim(),bd=cs.getPropertyValue('--bd').trim();
   x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,190);x.fillStyle='#ffffff';x.font='700 28px sans-serif';x.fillText('TRIP CALCULATOR',56,62);x.font='700 46px sans-serif';x.fillText(new Date(+mon.slice(0,4),+mon.slice(5)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}),56,125);x.font='20px sans-serif';x.fillText('Monthly earnings report',56,160);
   const box=(xx,yy,w,h,label,value)=>{x.fillStyle=card;x.fillRect(xx,yy,w,h);x.strokeStyle=bd;x.strokeRect(xx,yy,w,h);x.fillStyle=mu;x.font='18px sans-serif';x.fillText(label,xx+20,yy+34);x.fillStyle=tx;x.font='700 28px sans-serif';x.fillText(value,xx+20,yy+76)};
   box(56,220,250,112,'Income',money(income));box(325,220,250,112,'Expenses',money(cost));box(594,220,250,112,'Profit',money(profit));box(56,350,250,112,'Trips',String(trips.length));box(325,350,250,112,'Trip time',Math.floor(minutes/60)+'h '+(minutes%60)+'m');box(594,350,250,112,'Unpaid',money(unpaid));
   let y=520;x.fillStyle=tx;x.font='700 24px sans-serif';x.fillText('Trip records',56,y);y+=24;x.strokeStyle=bd;x.beginPath();x.moveTo(56,y);x.lineTo(844,y);x.stroke();y+=30;
-  x.font='17px sans-serif';for(const t of trips.slice(0,18)){x.fillStyle=tx;x.fillText((t.date+'  '+t.a+'–'+t.b+'  '+(t.name||'Trip')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(t.total)+(t.paid===false?' · UNPAID':''),844,y);x.textAlign='left';y+=46}
+  x.font='17px sans-serif';for(const t of trips){x.fillStyle=tx;x.fillText((t.date+'  '+t.a+'–'+t.b+'  '+(t.name||'Trip')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(t.total)+(t.paid===false?' · UNPAID':''),844,y);x.textAlign='left';y+=46}
   if(!trips.length){x.fillStyle=mu;x.fillText('No trips recorded this month.',56,y);y+=40}
-  y+=18;x.fillStyle=tx;x.font='700 24px sans-serif';x.fillText('Expenses',56,y);y+=34;x.font='17px sans-serif';for(const e of expenses.slice(0,10)){x.fillStyle=tx;x.fillText((e.date+'  '+(e.label||'Expense')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(e.amt),844,y);x.textAlign='left';y+=38}
+  y+=18;x.fillStyle=tx;x.font='700 24px sans-serif';x.fillText('Expenses',56,y);y+=34;x.font='17px sans-serif';for(const e of expenses){x.fillStyle=tx;x.fillText((e.date+'  '+(e.label||'Expense')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(e.amt),844,y);x.textAlign='left';y+=38}
   if(!expenses.length){x.fillStyle=mu;x.fillText('No expenses recorded this month.',56,y)}
   x.fillStyle=mu;x.font='14px sans-serif';x.fillText('Generated '+new Date().toLocaleString(),56,H-28);
   shareFile(pdfFrom(c),'trip-report-'+mon+'.pdf','application/pdf');
@@ -667,7 +667,7 @@ function qrender(){
   document.querySelectorAll('[data-act="qtab"]').forEach(b=>b.classList.toggle('on',b.dataset.id===QTYPE));
 }
 async function qpoll(){
-  if(QBUSY||document.visibilityState==='hidden'||(tab!=='queue'&&tab!=='home'))return;QBUSY=true;
+  if(QBUSY||!navigator.onLine||document.visibilityState==='hidden'||(tab!=='queue'&&tab!=='home'))return;QBUSY=true;
   try{
     const r=await fetch('https://trip-queue-api.kaani-watch.workers.dev',{cache:'no-store',headers:{Accept:'application/json'}});
     if(!r.ok)throw new Error('HTTP '+r.status);
@@ -701,7 +701,7 @@ function qsave(){
   qrender();qpoll();toast('Vehicle tracking saved');
 }
 async function qrequestAlerts(){if(!('Notification'in window)){toast('Notifications are not supported on this device');return false}let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted'){toast(p==='denied'?'Allow notifications in browser settings':'Alerts not enabled');return false}try{if('serviceWorker'in navigator)await navigator.serviceWorker.ready}catch(e){}return true}
-async function qnotify(title,body){if(!('Notification'in window)||Notification.permission!=='granted')return;try{if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;if(reg&&reg.showNotification){await reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'trip-queue-alert',renotify:true});return}}new Notification(title,{body,icon:'icon-192.png'})}catch(e){console.warn('Queue notification failed',e)}}
+async function qnotify(title,body){if(!('Notification'in window)||Notification.permission!=='granted')return;try{const tag='trip-queue-'+(title.toLowerCase().includes('called')?'called':'position');if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;if(reg&&reg.showNotification){await reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag,renotify:true});return}}new Notification(title,{body,icon:'icon-192.png',tag})}catch(e){console.warn('Queue notification failed',e)}}
 async function qalerts(){if(QALERT){QALERT=false;try{localStorage.setItem(KQCA,'0')}catch(e){}qrender();toast('Call alerts off');return}if(await qrequestAlerts()){QALERT=true;try{localStorage.setItem(KQCA,'1')}catch(e){}qrender();toast('Call alerts enabled')}}
 async function qposalerts(){if(QPOSALERT){QPOSALERT=false;try{localStorage.setItem(KQPA,'0')}catch(e){}qrender();toast('Position alerts off');return}if(await qrequestAlerts()){QPOSALERT=true;try{localStorage.setItem(KQPA,'1')}catch(e){}qrender();toast('Position change alerts enabled')}}
 function qaddHistory(label,vehicle){const latest=QHISTORY[0];if(label.startsWith('Tracking started ·')&&QHISTORY.some(h=>h.label.startsWith('Tracking started ·')&&h.vehicle===vehicle))return; if(latest&&latest.label===label&&Date.now()-latest.at<30000)return;QHISTORY.unshift({label,at:Date.now(),...(vehicle?{vehicle}:{})});QHISTORY=QHISTORY.slice(0,100);try{localStorage.setItem(KQH,JSON.stringify(QHISTORY))}catch(e){}}
@@ -807,8 +807,8 @@ document.addEventListener('visibilitychange',()=>{if(A)saveA();tick();sched();wl
 addEventListener('beforeunload',e=>{if(A){saveA();e.preventDefault();e.returnValue=''}});
 addEventListener('pagehide',()=>{if(A)saveA()});
 addEventListener('pageshow',()=>{if(A){live=true;tick();sched();wl()}});
-addEventListener('offline',()=>setSt('Offline · saved on this phone'));
-addEventListener('online',()=>setSt('Reconnecting…'));
+addEventListener('offline',()=>{QSTATUS='Offline';qrender();setSt('Offline · saved on this phone')});
+addEventListener('online',()=>{QSTATUS='Reconnecting…';qrender();setSt('Reconnecting…');qpoll()});
 $('imp').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{await restore(JSON.parse(await f.text()));toast('Backup restored')}catch(x){toast('That file could not be read')}
