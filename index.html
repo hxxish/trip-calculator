@@ -604,7 +604,8 @@ function qsave(){
   try{localStorage.setItem(KQ,JSON.stringify(QVEH))}catch(e){}
   qrender();qpoll();toast('Vehicle tracking saved');
 }
-async function qrequestAlerts(){if(!('Notification'in window)){toast('Notifications are not supported on this device');return false}let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted'){toast(p==='denied'?'Allow notifications in browser settings':'Alerts not enabled');return false}try{if('serviceWorker'in navigator)await navigator.serviceWorker.ready}catch(e){}return true}\nasync function qnotify(title,body){if(!('Notification'in window)||Notification.permission!=='granted')return;try{if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;if(reg&&reg.showNotification){await reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'trip-queue-alert',renotify:true});return}}new Notification(title,{body,icon:'icon-192.png'})}catch(e){console.warn('Queue notification failed',e)}}
+async function qrequestAlerts(){if(!('Notification'in window)){toast('Notifications are not supported on this device');return false}let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted'){toast(p==='denied'?'Allow notifications in browser settings':'Alerts not enabled');return false}try{if('serviceWorker'in navigator)await navigator.serviceWorker.ready}catch(e){}return true}
+async function qnotify(title,body){if(!('Notification'in window)||Notification.permission!=='granted')return;try{if('serviceWorker'in navigator){const reg=await navigator.serviceWorker.ready;if(reg&&reg.showNotification){await reg.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'trip-queue-alert',renotify:true});return}}new Notification(title,{body,icon:'icon-192.png'})}catch(e){console.warn('Queue notification failed',e)}}
 async function qalerts(){if(QALERT){QALERT=false;try{localStorage.setItem(KQCA,'0')}catch(e){}qrender();toast('Call alerts off');return}if(await qrequestAlerts()){QALERT=true;try{localStorage.setItem(KQCA,'1')}catch(e){}qrender();toast('Call alerts enabled')}}
 async function qposalerts(){if(QPOSALERT){QPOSALERT=false;try{localStorage.setItem(KQPA,'0')}catch(e){}qrender();toast('Position alerts off');return}if(await qrequestAlerts()){QPOSALERT=true;try{localStorage.setItem(KQPA,'1')}catch(e){}qrender();toast('Position change alerts enabled')}}
 function qaddHistory(label){QHISTORY.unshift({label,at:Date.now()});QHISTORY=QHISTORY.slice(0,100);try{localStorage.setItem(KQH,JSON.stringify(QHISTORY))}catch(e){}}
@@ -725,6 +726,11 @@ setInterval(()=>{if(QVEH.code&&tab==='queue')qpoll()},3000);
 if(QVEH.type&&QVEH.code){$('qtype').value=QVEH.type;$('qcode').value=QVEH.code}
 qrender();
 const chk=()=>{ready=!!(got.t&&got.e);sched()};
+let localFallbackDone=false;
+const useLocalFallback=()=>{
+  if(localFallbackDone||ready)return;
+  localFallbackDone=true;DB=null;B='';lsLoad();ready=true;setSt('This device');sched();tick();
+};
 (async()=>{
   let ok=false;
   try{
@@ -736,12 +742,16 @@ const chk=()=>{ready=!!(got.t&&got.e);sched()};
     }
   }catch(e){}
   if(ok){
-    DB.collection(B+'trips').onSnapshot(s=>{S.trips=s.docs.map(d=>d.data());got.t=1;chk()});
-    DB.collection(B+'exp').onSnapshot(s=>{S.exp=s.docs.map(d=>d.data());got.e=1;chk()});
-    DB.collection(B+'meta').doc('c').onSnapshot(s=>{S.seq=s.exists?(s.data().seq||0):0});
-    DB.collection(B+'meta').doc('set').onSnapshot(s=>{if(s.exists)S.set=Object.assign(dSet(),s.data());sched()});
-    setSt('Synced');
-  }else{lsLoad();ready=true;setSt('This device')}
+    const snapshotError=()=>useLocalFallback();
+    try{
+      DB.collection(B+'trips').onSnapshot(s=>{if(localFallbackDone)return;S.trips=s.docs.map(d=>d.data());got.t=1;chk()},snapshotError);
+      DB.collection(B+'exp').onSnapshot(s=>{if(localFallbackDone)return;S.exp=s.docs.map(d=>d.data());got.e=1;chk()},snapshotError);
+      DB.collection(B+'meta').doc('c').onSnapshot(s=>{if(!localFallbackDone)S.seq=s.exists?(s.data().seq||0):0},snapshotError);
+      DB.collection(B+'meta').doc('set').onSnapshot(s=>{if(!localFallbackDone&&s.exists)S.set=Object.assign(dSet(),s.data());sched()},snapshotError);
+      setSt('Connecting…');
+      setTimeout(()=>{if(!ready)useLocalFallback()},12000);
+    }catch(e){useLocalFallback()}
+  }else{useLocalFallback()}
   sched();tick();
 })();
 sched();
