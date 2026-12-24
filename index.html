@@ -11,7 +11,7 @@
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101816;--card:#19231f;--tx:#e7efeb;--mu:#9aa9a2;--ac:#83bcaf;--ac2:#60998c;--acx:#10231d;--bd:#2c3a34;--bad:#e28b80;--on-bad:#2a1715;--soft:#23352e;--bad-soft:#392725;--good:#8fc5a5;--warn:#e0b477;--sh:0 8px 26px rgba(0,0,0,.22);--overlay:rgba(0,0,0,.62);color-scheme:dark}}
 :root[data-theme="light"]{color-scheme:light}
-:root[data-theme="dark"]{--bg:#101816;--card:#19231f;--tx:#e7efeb;--mu:#9aa9a2;--ac:#83bcaf;--ac2:#60998c;--acx:#10231d;--bd:#2c3a34;--bad:#e28b80;--soft:#23352e;--bad-soft:#392725;--good:#8fc5a5;--warn:#e0b477;--sh:0 8px 26px rgba(0,0,0,.22);--overlay:rgba(0,0,0,.62);color-scheme:dark}
+:root[data-theme="dark"]{--bg:#101816;--card:#19231f;--tx:#e7efeb;--mu:#9aa9a2;--ac:#83bcaf;--ac2:#60998c;--acx:#10231d;--bd:#2c3a34;--bad:#e28b80;--on-bad:#2a1715;--soft:#23352e;--bad-soft:#392725;--good:#8fc5a5;--warn:#e0b477;--sh:0 8px 26px rgba(0,0,0,.22);--overlay:rgba(0,0,0,.62);color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*:before,*:after{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
@@ -97,7 +97,7 @@ body{touch-action:manipulation;-webkit-font-smoothing:antialiased}
 .pl label:has(input:checked){background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden;margin:10px 0 8px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:9px;transition:width .5s}
-.bdg{background:var(--bad);color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:3px 9px;align-self:center}
+.bdg{background:var(--bad);color:var(--on-bad);border-radius:99px;font-size:11px;font-weight:700;padding:3px 9px;align-self:center}
 .ar{flex-wrap:wrap}
 .chipb{border:1px solid var(--bd);background:var(--card);border-radius:99px;padding:0 14px;font-size:13px;font-weight:600}.chipb.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .srch{display:flex;gap:8px;margin:6px 0 8px}
