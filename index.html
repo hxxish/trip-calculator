@@ -576,7 +576,7 @@ function qrender(){
 async function qpoll(){
   if(QBUSY||document.visibilityState==='hidden'||tab!=='queue')return;QBUSY=true;
   try{
-    const r=await fetch('https://my.port.mv/vehicle_queue_new_api',{cache:'no-store',headers:{Accept:'application/json'}});
+    const r=await fetch('https://trip-queue-api.kaani-watch.workers.dev',{cache:'no-store',headers:{Accept:'application/json'}});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();
     if(j.errors||!j.data||!Array.isArray(j.data.lorries)||!Array.isArray(j.data.pickups)||!Array.isArray(j.data.called))throw new Error('Unexpected queue response');
