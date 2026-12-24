@@ -293,7 +293,7 @@ function billT(t){
   return [d.head,d.phone,...d.meta.map(m=>m[0]+': '+m[1]),'---',...d.rows.map(m=>m[0]+': '+m[1]),d.xd&&'Extra: '+d.xd,'TOTAL: '+d.total,d.paid?'PAID':'UNPAID'].filter(Boolean).join('\n');
 }
 function goal(){
-  const n=new Date(),cm=today().slice(0,7),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),left=dim-n.getDate()+1;
+  const n=new Date(),cm=today().slice(0,7),dim=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();let left=0;for(let day=n.getDate();day<=dim;day++){if(new Date(n.getFullYear(),n.getMonth(),day).getDay()!==5)left++;}
   const cats=S.set.cats.reduce((s,c)=>s+(+c.amt||0),0),ex=S.exp.filter(x=>x.date.slice(0,7)===cm).reduce((s,x)=>s+x.amt,0);
   const mt=S.trips.filter(t=>t.date.slice(0,7)===cm),earned=mt.reduce((s,t)=>s+t.total,0),td=mt.filter(t=>t.date===today()).reduce((s,t)=>s+t.total,0);
   const need=cats+ex;
