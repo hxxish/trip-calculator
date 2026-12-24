@@ -121,6 +121,26 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 .le{min-height:24px;font-weight:700;margin-bottom:8px}.start:disabled{opacity:.5}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Port Authority live queue */
+.qstat{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:12px}
+.qdot{width:8px;height:8px;border-radius:50%;background:var(--ac);display:inline-block}
+.qlist{display:grid;gap:8px;margin-top:10px}
+.qrow{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--bd);border-radius:14px;background:var(--bg)}
+.qrow.mine{border:2px solid var(--ac);background:var(--soft)}
+.qnum{font-size:17px;font-weight:800;color:var(--mu);text-align:center}
+.qplate{font-size:16px;font-weight:800;letter-spacing:.02em}
+.qmeta{font-size:12px;color:var(--mu);margin-top:2px}
+.qslot{font-size:12px;color:var(--mu);text-align:right}
+.qcalled{color:var(--bad);font-size:11px;font-weight:800}
+.qtabs{display:flex;gap:8px;margin:12px 0}
+.qtabs button{flex:1}
+.qmine{background:var(--soft);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
+.qmine.called{border:2px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.qempty{padding:18px;text-align:center;color:var(--mu)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qhead h2{margin:0}
+.qtag{font-size:11px;border-radius:99px;background:var(--soft);padding:3px 8px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -140,6 +160,26 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 <div class="rw"><h3>Recent trips</h3><button class="lnk" data-go="trips">See all</button></div>
 <div id="recent" style="margin-top:8px"></div>
 <button class="lnk" data-act="manual">+ Add a past trip</button>
+</section>
+
+<section class="scr" id="s-queue">
+<div class="top"><div><h1>Vehicle queue</h1><div class="mu">Maldives Port Authority</div></div><button class="btn" data-act="qrefresh">Refresh</button></div>
+<div class="card">
+  <div class="qhead"><b>Track your vehicle</b><span class="qtag">Personal tracker</span></div>
+  <div class="r2">
+    <div><label for="qtype">Vehicle type</label><select id="qtype" style="width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;min-height:46px"><option value="Pickup">Pickup</option><option value="Lorry">Lorry</option></select></div>
+    <div><label for="qcode">Vehicle number</label><input id="qcode" type="text" placeholder="e.g. 257" autocomplete="off" autocapitalize="characters"></div>
+  </div>
+  <div class="ar" style="margin-top:10px"><button class="btn" data-act="qsave">Save vehicle</button><button class="chipb" data-act="qalerts">Enable call alerts</button></div>
+  <div id="qpersonal" class="qmine"><div class="mu">Enter your vehicle number to see its live queue position and call status.</div></div>
+</div>
+<div class="card">
+  <div class="qhead"><h2>Live queue</h2><span class="qstat"><i class="qdot"></i><span id="qstatus">Connecting…</span></span></div>
+  <div class="mu" id="qupdated" style="margin-top:4px">Waiting for first update</div>
+  <div class="qtabs"><button class="chipb on" data-act="qtab" data-id="Lorry">Lorries</button><button class="chipb" data-act="qtab" data-id="Pickup">Pickups</button></div>
+  <div id="qcount" class="mu"></div><div id="qitems" class="qlist"><div class="qempty">Loading queue…</div></div>
+</div>
+<div class="mu" style="text-align:center;margin:4px 0 16px">Queue data is read from the Port Authority public queue feed. Updates every 3 seconds while this screen is open.</div>
 </section>
 
 <section class="scr" id="s-trips"><div class="top"><h1>Trips</h1><button class="lnk" data-act="manual">+ Add past trip</button></div>
@@ -168,6 +208,7 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 <nav id="nav"><div>
 <button data-go="home" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
 <button data-go="trips"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Trips</button>
+<button data-go="queue"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="10" cy="19" r="1.5"/></svg>Queue</button>
 <button data-go="money"><svg class="i" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 10h18M16 14h2"/></svg>Money</button>
 <button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h8M19 6h1M4 12h2M13 12h7M4 18h9M20 18h0"/><circle cx="15.5" cy="6" r="2.5"/><circle cx="9.5" cy="12" r="2.5"/><circle cx="16.5" cy="18" r="2.5"/></svg>Settings</button>
 </div></nav>
@@ -213,6 +254,10 @@ const DEF=[{id:'st',name:'Pickup standard',veh:'Pickup',base:420,pm:7,night:1,nb
 const dSet=()=>({plans:DEF.map(p=>({...p})),cats:[{id:'rent',name:'Pickup rent',amt:0}],name:'',u:0});
 let S={trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()},DB=null,B='',ready=false,got={},tab='home',mon=today().slice(0,7),live=false,A=null,raf=0,fu=false,Qs='',sy={},syncing=0,sty,WL=null;
 let MODE='',EID=null,XID=null,DP=null,UN=null,TH='auto',AU=null,fails=0,lastHide=0;
+
+const KQ='tripcalc.portqueue.vehicle';
+let QD=null, QTYPE='Lorry', QVEH={type:'',code:''}, QSTATUS='Connecting…', QUPDATED=null, QBUSY=false, QALERT=('Notification'in window&&Notification.permission==='granted'), QPREVCALLED=false, QERROR='';
+try{QVEH=JSON.parse(localStorage.getItem(KQ)||'null')||QVEH}catch(e){}
 const K='tripcalc.v1',KA='tripcalc.active',KS='tripcalc.sync',KT='tripcalc.theme',KL='tripcalc.auth';
 const plan=id=>S.set.plans.find(p=>p.id===id)||S.set.plans[0];
 
@@ -490,6 +535,73 @@ function csave(){
 const copyT=x=>{try{navigator.clipboard.writeText(x).then(()=>toast('Copied'),()=>toast('Could not copy'))}catch(e){toast('Could not copy')}};
 let tt;function toast(m,u){const e=$('toast');UN=u||null;e.innerHTML=esc(m)+(u?'<button data-act="undo">Undo</button>':'');e.classList.toggle('act',!!u);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),u?6000:2400)}
 
+
+/* Port Authority queue: one in-flight poll, paused while the app is backgrounded. */
+const qnorm=x=>String(x==null?'':x).trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+const qrows=type=>QD&&Array.isArray(QD[type==='Lorry'?'lorries':'pickups'])?QD[type==='Lorry'?'lorries':'pickups']:[];
+const qcalledEntry=()=>{
+  if(!QD||!QVEH.code)return null;
+  const pools=[...(Array.isArray(QD.called)?QD.called:[]),...qrows(QVEH.type)];
+  return pools.find(x=>{
+    if(!x||typeof x!=='object')return false;
+    const code=x.short_code??x.code??x.vehicle_number??x.number;
+    const typ=x.vehicle_type??x.type??'';
+    return qnorm(code)===qnorm(QVEH.code)&&(!typ||String(typ).toLowerCase().includes(QVEH.type.toLowerCase()))&&x.called_ago!=null;
+  })||null;
+};
+const qcalled=()=>!!qcalledEntry();
+const qcalledAgo=x=>{
+  const v=x&&x.called_ago;
+  return v==null?'':String(v).trim();
+};
+function qrender(){
+  const p=$('qpersonal');if(!p)return;
+  const list=qrows(QVEH.type),idx=list.findIndex(x=>qnorm(x.short_code)===qnorm(QVEH.code));
+  const called=!!QVEH.code&&qcalled();p.classList.toggle('called',called);
+  if(!QVEH.code)setH(p,'<div class="mu">Enter your vehicle number to see its live queue position and call status.</div>');
+  else if(called){const ago=qcalledAgo(qcalledEntry());setH(p,'<div class="qcalled">CALLED'+(ago?' · '+esc(ago)+' ago':'')+'</div><div class="qplate">'+esc(QVEH.type)+' · '+esc(QVEH.code)+'</div><div class="mu">Your vehicle has been called. Check the Port Authority instructions and proceed when directed.</div>')}
+  else if(idx>=0){const item=list[idx];setH(p,'<div class="mu">YOUR CURRENT POSITION</div><div class="rw" style="align-items:center"><div><div class="big">#'+(idx+1)+'</div><div class="qplate">'+esc(QVEH.type)+' · '+esc(item.short_code)+'</div></div><span class="qtag">In queue</span></div><div class="mu">Queue number '+(idx+1)+(item.slot_number!=null?' · Slot '+esc(item.slot_number):'')+'</div>')}
+  else if(QD)setH(p,'<div class="qplate">'+esc(QVEH.type)+' · '+esc(QVEH.code)+'</div><div class="mu">Not currently listed in the '+esc(QVEH.type.toLowerCase())+' queue.</div>');
+  else setH(p,'<div class="mu">Waiting for queue data…</div>');
+  const rows=qrows(QTYPE);setT($('qcount'),rows.length+' '+(QTYPE==='Lorry'?'lorries':'pickups')+' in queue');
+  setH($('qitems'),rows.length?rows.map((x,i)=>{
+    const mine=QVEH.code&&QVEH.type===QTYPE&&qnorm(x.short_code)===qnorm(QVEH.code);
+    const features=Array.isArray(x.features)?x.features.join(', '):'';
+    return '<div class="qrow'+(mine?' mine':'')+'"><div class="qnum">'+(Number.isFinite(+x.idx)?(+x.idx+1):(i+1))+'</div><div><div class="qplate">'+esc(x.short_code||'—')+(mine?' · YOU':'')+'</div><div class="qmeta">'+esc(x.vehicle_type||QTYPE)+(features?' · '+esc(features):'')+'</div></div><div class="qslot">'+(x.slot_number==null?'Slot —':'Slot '+esc(x.slot_number))+'</div></div>';
+  }).join(''):'<div class="qempty">No vehicles in this queue right now.</div>');
+  $('qstatus').textContent=QSTATUS;
+  $('qupdated').textContent=QUPDATED?'Last updated '+QUPDATED.toLocaleTimeString()+(QERROR?' · '+QERROR:''):'Waiting for first update';
+  document.querySelectorAll('[data-act="qtab"]').forEach(b=>b.classList.toggle('on',b.dataset.id===QTYPE));
+}
+async function qpoll(){
+  if(QBUSY||document.visibilityState==='hidden'||tab!=='queue')return;QBUSY=true;
+  try{
+    const r=await fetch('https://my.port.mv/vehicle_queue_new_api',{cache:'no-store',headers:{Accept:'application/json'}});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    if(j.errors||!j.data||!Array.isArray(j.data.lorries)||!Array.isArray(j.data.pickups)||!Array.isArray(j.data.called))throw new Error('Unexpected queue response');
+    const hadData=!!QD,was=QPREVCALLED;QD=j.data;QERROR='';QSTATUS='Live';QUPDATED=new Date();
+    const is=qcalled();
+    if(hadData&&is&&!was&&QVEH.code){
+      toast('Your vehicle has been called');
+      if(QALERT&&'Notification'in window&&Notification.permission==='granted')new Notification('Port Authority: vehicle called',{body:QVEH.type+' '+QVEH.code+' has been called.'});
+    }
+    QPREVCALLED=is;qrender();
+  }catch(e){QSTATUS='Connection issue';QERROR=e&&e.message?e.message:'Could not load queue';qrender()}
+  finally{QBUSY=false}
+}
+function qsave(){
+  const type=$('qtype').value,code=$('qcode').value.trim();
+  if(!code){toast('Enter your vehicle number');return}
+  QVEH={type,code};QPREVCALLED=qcalled();
+  try{localStorage.setItem(KQ,JSON.stringify(QVEH))}catch(e){}
+  qrender();qpoll();toast('Vehicle tracking saved');
+}
+async function qalerts(){
+  if(!('Notification'in window)){toast('Notifications are not supported on this device');return}
+  const p=await Notification.requestPermission();QALERT=p==='granted';
+  toast(QALERT?'Call alerts enabled':p==='denied'?'Allow notifications in browser settings':'Alerts not enabled');
+}
 /* Paint (batched, so it never stutters) */
 const sched=()=>{if(!raf)raf=requestAnimationFrame(paint)};
 const cmp=(a,b)=>(b.date+b.a+b.id).localeCompare(a.date+a.a+a.id);
@@ -560,6 +672,7 @@ const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=
   unlock,forgot(){$('lfg').hidden=!$('lfg').hidden},
   lreset(){const b=$('lrs2');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase everything';setTimeout(()=>{b.classList.remove('arm');b.textContent='Erase everything on this phone'},3000)}else{[K,KA,KL].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}},
   lockn(){lockNow()},lnew(){sLogin('new')},lchg(){sLogin('change')},lrem(){sLogin('remove')},lsave,
+  qrefresh(){qpoll()},qsave,qalerts,qtab(id){QTYPE=id;qrender()},
   install(){if(DP){DP.prompt();DP=null}else sInst()},
   open(){live=true;sched();tick()},min(){live=false;sched()},
   rp(id){A.type=id;saveA();tick()},
@@ -567,7 +680,7 @@ const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,.bk');if(!b)return;const d=b.dataset;
   if(b.classList.contains('bk'))closeS();
-  else if(d.go){tab=d.go;sched();scrollTo(0,0)}
+  else if(d.go){tab=d.go;sched();if(tab==='queue')qpoll();scrollTo(0,0)}
   else if(d.m){const x=new Date(+mon.slice(0,4),+mon.slice(5)-1+(+d.m),1);mon=dts(x).slice(0,7);sched()}
   else if(d.now){$(d.now).value=nowT();mprev()}
   else if(d.act){acts[d.act]&&acts[d.act](d.id)}
@@ -583,7 +696,7 @@ document.addEventListener('input',e=>{
   else if(i&&i.startsWith('f-'))mprev();
 });
 document.addEventListener('change',e=>{if(e.target.name==='rt')mprev()});
-document.addEventListener('visibilitychange',()=>{tick();sched();wl();if(document.visibilityState==='hidden')lastHide=Date.now();else if(AU&&lastHide&&Date.now()-lastHide>3e5)lockNow()});
+document.addEventListener('visibilitychange',()=>{tick();sched();wl();if(document.visibilityState==='visible'&&QVEH.code&&tab==='queue')qpoll();if(document.visibilityState==='hidden')lastHide=Date.now();else if(AU&&lastHide&&Date.now()-lastHide>3e5)lockNow()});
 $('imp').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   try{await restore(JSON.parse(await f.text()));toast('Backup restored')}catch(x){toast('That file could not be read')}
@@ -601,6 +714,9 @@ const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone=
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(tick,1000);
+setInterval(()=>{if(QVEH.code&&tab==='queue')qpoll()},3000);
+if(QVEH.type&&QVEH.code){$('qtype').value=QVEH.type;$('qcode').value=QVEH.code}
+qrender();
 const chk=()=>{ready=!!(got.t&&got.e);sched()};
 (async()=>{
   let ok=false;
