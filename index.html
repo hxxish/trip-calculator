@@ -142,6 +142,31 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 .qhead h2{margin:0}
 .qtag{font-size:11px;border-radius:99px;background:var(--soft);padding:3px 8px;color:var(--mu)}
 .qhist{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);font-size:13px}.qhist:last-child{border-bottom:0}.qhist b{font-weight:700}.qhist time{color:var(--mu);white-space:nowrap;font-size:11px}
+
+/* Calm, consistent interaction polish */
+:root{--ease-out:cubic-bezier(.2,.75,.25,1)}
+button,.card,.tile,.chip,.chipb,input,select{transition:background-color .2s var(--ease-out),border-color .2s var(--ease-out),box-shadow .2s var(--ease-out),color .2s var(--ease-out),transform .2s var(--ease-out),opacity .2s var(--ease-out)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 28%,transparent);outline-offset:2px}
+button:not(:disabled):active{transform:scale(.975)}
+.btn,.chipb{min-height:44px}
+.btn:hover,.chipb:hover{border-color:var(--ac)}
+.card{box-shadow:0 3px 14px rgba(10,45,42,.035)}
+.tile{box-shadow:none}
+.scr.on{animation:screen-in .24s var(--ease-out) both}
+@keyframes screen-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#nav{backdrop-filter:blur(16px);background:color-mix(in srgb,var(--card) 92%,transparent)}
+#nav button{border-radius:12px;transition:color .2s,background .2s,transform .2s}
+#nav button.on{background:var(--soft)}
+#nav button:active{transform:scale(.94)}
+.hero{box-shadow:0 8px 24px color-mix(in srgb,var(--ac) 15%,transparent)}
+.start,.pri,.end{transition:transform .18s var(--ease-out),filter .18s,box-shadow .18s}
+.start:active,.pri:active,.end:active{transform:scale(.985);filter:brightness(.97)}
+input,select{accent-color:var(--ac)}
+#toast{box-shadow:0 8px 26px rgba(0,0,0,.18);backdrop-filter:blur(12px)}
+#pn{box-shadow:0 -12px 40px rgba(0,0,0,.12)}
+.qtag{display:none}
+@media(hover:hover){.card:not(.hero):hover{border-color:color-mix(in srgb,var(--ac) 20%,var(--bd))}.tile:hover{transform:translateY(-1px)}}
+@media(prefers-reduced-motion:reduce){.scr.on{animation:none}}
 </style>
 </head>
 <body>
@@ -149,7 +174,7 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 <section class="scr on" id="s-home">
 <div class="top"><div><div class="mu" id="hd"></div><h1 id="gr">Hello</h1></div><span class="chip" id="st">Loading…</span></div>
 <div class="hero">
-<div id="hs"><div class="hl">Ready when you are</div><div class="hb">Start a trip and the fare runs live.</div><button class="start" data-act="start">Start trip</button></div>
+<div id="hs"><div class="hl">Ready when you are</div><button class="start" data-act="start">Start trip</button></div>
 <div id="hr" hidden><div class="hl"><span class="dot"></span>Trip in progress · <span id="hrt">00:00</span></div><div class="hf" id="hrf">MVR 0</div><button class="start" data-act="open">Open trip</button></div>
 </div>
 <div class="tiles"><div class="tile"><span>Trips today</span><b id="t1">–</b></div><div class="tile"><span>Earned today</span><b id="t2">–</b></div><div class="tile"><span>Month profit</span><b id="t3">–</b></div></div>
@@ -181,7 +206,7 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
   <div class="qtabs"><button class="chipb on" data-act="qtab" data-id="Lorry">Lorries</button><button class="chipb" data-act="qtab" data-id="Pickup">Pickups</button></div>
   <div id="qcount" class="mu"></div><div id="qitems" class="qlist"><div class="qempty">Loading queue…</div></div>
 </div>
-<div class="mu" style="text-align:center;margin:4px 0 16px">Queue data is read from the Port Authority public queue feed. Updates every 3 seconds while this screen is open.</div>
+
 </section>
 
 <section class="scr" id="s-trips"><div class="top"><h1>Trips</h1><button class="lnk" data-act="manual">+ Add past trip</button></div>
