@@ -264,7 +264,7 @@ let QHISTORY=[];
 try{QHISTORY=JSON.parse(localStorage.getItem(KQH)||'[]')}catch(e){QHISTORY=[]}
 try{QPOSALERT=localStorage.getItem(KQPA)==='1';QALERT=localStorage.getItem(KQCA)==='1'}catch(e){}
 try{QVEH=JSON.parse(localStorage.getItem(KQ)||'null')||QVEH}catch(e){}
-const K='tripcalc.v1',KA='tripcalc.active',KS='tripcalc.sync',KT='tripcalc.theme',KL='tripcalc.auth';
+let K='tripcalc.v1',KA='tripcalc.active';const KS='tripcalc.sync',KT='tripcalc.theme',KL='tripcalc.auth';
 const plan=id=>S.set.plans.find(p=>p.id===id)||S.set.plans[0];
 
 /* Fare rules (rates come from Settings) */
@@ -758,5 +758,8 @@ const useLocalFallback=()=>{
 })();
 sched();
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
 </body>
 </html>
