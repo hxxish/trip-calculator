@@ -471,7 +471,7 @@ const openS=h=>{$('pn').innerHTML=h;$('sheet').classList.add('on')};
 const closeS=()=>{MODE='';$('sheet').classList.remove('on')};
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 const sStart=()=>{MODE='';openS(`<h2>Start a trip</h2>${fld('f-nm','Trip name (optional)','text','placeholder="e.g. Airport run" autocomplete="off"')}${seg()}${fld('f-s','Start time','time','value="'+nowT()+'"')}<button class="btn" data-now="f-s" style="margin-top:8px;width:100%">Set to now</button><button class="btn pri" data-act="go">Start trip</button>`)};
-const sManual=t=>{MODE='man';EID=t?t.id:null;t=t||{};openS(`<h2>${EID?'Edit trip '+EID:'Add a past trip'}</h2>${fld('f-nm','Trip name','text','autocomplete="off" value="'+esc(t.name)+'"')}${seg(t.type)}${fld('f-d','Date','date','value="'+(t.date||today())+'"')}<div class="r2"><div>${fld('f-s','Start','time','value="'+(t.a||'')+'"')}</div><div>${fld('f-e','End','time','value="'+(t.b||'')+'"')}</div></div><div class="r2" style="margin-top:8px"><button class="btn" data-now="f-s">Start now</button><button class="btn" data-now="f-e">End now</button></div>${fld('f-x','Extra cost (MVR)','number','inputmode="decimal" min="0" value="'+(t.xc||'')+'"')}${fld('f-xd','Extra cost detail','text','value="'+esc(t.xd)+'"')}${payf(t)}<div class="bd" id="mp"></div><button class="btn pri" data-act="msave">${EID?'Save changes':'Save trip'}</button>`);mprev()};
+const sManual=t=>{MODE='man';EID=t?t.id:null;t=t||{};const startDate=t.date||today(),endDate=t.next?dts(new Date(new Date(startDate+'T00:00:00').getTime()+864e5)):startDate;openS(`<h2>${EID?'Edit trip '+EID:'Add a past trip'}</h2>${fld('f-nm','Trip name','text','autocomplete="off" value="'+esc(t.name)+'"')}${seg(t.type)}<div class="r2"><div>${fld('f-d','Start date','date','value="'+startDate+'"')}</div><div>${fld('f-edate','End date','date','value="'+endDate+'"')}</div></div><div class="r2"><div>${fld('f-s','Start','time','value="'+(t.a||'')+'"')}</div><div>${fld('f-e','End','time','value="'+(t.b||'')+'"')}</div></div><div class="r2" style="margin-top:8px"><button class="btn" data-now="f-s">Start now</button><button class="btn" data-now="f-e">End now</button></div>${fld('f-x','Extra cost (MVR)','number','inputmode="decimal" min="0" value="'+(t.xc||'')+'"')}${fld('f-xd','Extra cost detail','text','value="'+esc(t.xd)+'"')}${payf(t)}<div class="bd" id="mp"></div><button class="btn pri" data-act="msave">${EID?'Save changes':'Save trip'}</button>`);mprev()};
 const sEnd=()=>{MODE='end';openS(`<h2>End trip</h2>${fld('f-nm','Trip name','text','autocomplete="off" value="'+esc(A.name)+'"')}<div class="r2"><div>${fld('f-s','Start','time','value="'+tms(new Date(A.S))+'"')}</div><div>${fld('f-e','End','time','value="'+nowT()+'"')}</div></div><button class="btn" data-now="f-e" style="margin-top:8px;width:100%">Set end to now</button>${seg(A.type)}${payf({})}<div class="bd" id="mp"></div><button class="btn pri" data-act="fsave">Save trip</button>`);mprev()};
 const sExp=x=>{MODE='';XID=x?x.id:null;x=x||{};openS(`<h2>${XID?'Edit expense':'Add expense'}</h2>${fld('f-ed','Date','date','value="'+(x.date||today())+'"')}${fld('f-el','Detail','text','placeholder="e.g. fuel, repairs" autocomplete="off" value="'+esc(x.label)+'"')}${fld('f-ea','Amount (MVR)','number','inputmode="decimal" min="0" value="'+(x.amt||'')+'"')}<button class="btn pri" data-act="esave">${XID?'Save changes':'Add expense'}</button>`)};
 function billD(t){
@@ -552,9 +552,13 @@ const sPlan=id=>{const p=S.set.plans.find(x=>x.id===id)||{veh:'Lorry',night:0},N
 const sCat=id=>{const c=S.set.cats.find(x=>x.id===id)||{};MODE='';XID=id||null;openS(`<h2>${id?'Edit cost':'Add monthly cost'}</h2>${fld('f-n','Name','text','placeholder="e.g. Phone bill" value="'+esc(c.name)+'"')}${fld('f-a','Monthly amount (MVR)','number','inputmode="decimal" value="'+(c.amt==null?'':c.amt)+'"')}<p class="mu">These are spread over the month to set your daily goal.</p><button class="btn pri" data-act="csave">Save</button>`)};
 const sInst=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);openS(`<h2>Add to your phone</h2><p class="mu">${ios?'In Safari, tap the Share button, then “Add to Home Screen”.':'In Chrome, tap the ⋮ menu, then “Add to Home screen” or “Install app”.'}</p><p class="mu">It then opens from your home screen like an app, and your trips stay saved.</p><button class="btn pri" data-act="close">Got it</button>`)};
 function mcur(){
-  const d=$('f-d').value,a=$('f-s').value,b=$('f-e').value;if(!d||!a||!b)return null;
-  const s0=mins(d,a);let e=mins(d,b),next=false;if(e<s0){e+=1440;next=true}
-  const r=calc(plan(rate()),s0,e);return r&&Object.assign(r,{date:d,a,b,next});
+  const d=$('f-d').value,ed=$('f-edate').value,a=$('f-s').value,b=$('f-e').value;
+  if(!d||!ed||!a||!b)return null;
+  const s0=mins(d,a),e0=mins(ed,b);
+  if(e0<=s0)return null;
+  const next=ed!==d;
+  const r=calc(plan(rate()),s0,e0);
+  return r&&Object.assign(r,{date:d,a,b,next,endDate:ed});
 }
 function ecur(){
   const a=$('f-s').value,b=$('f-e').value;if(!a||!b)return null;
