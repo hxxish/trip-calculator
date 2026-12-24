@@ -8,7 +8,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   let user = null, activeUid = null, loadingUid = null, pendingUser = null, pendingLegacy = null;
-  let otpEmail = '', otpType = 'email', tab = 'code', channel = null, lastWrite = 0, pendingWrites = [];
+  let otpEmail = '', otpType = 'signup', tab = 'code', channel = null, lastWrite = 0, pendingWrites = [], passwordAdded = false;
 
   const css = document.createElement('style');
   css.textContent = 'body.auth-mode .w,body.auth-mode #nav,body.auth-mode #live{visibility:hidden}' +
@@ -129,7 +129,7 @@
   }
   function isGoogleOnly() {
     const identities=user?.identities||[];
-    return identities.some(x=>x.provider==='google') && !identities.some(x=>x.provider==='email');
+    return identities.some(x=>x.provider==='google') && !identities.some(x=>x.provider==='email') && !passwordAdded;
   }
   function accountCard() {
     if(!user||!$('acc'))return;
@@ -160,6 +160,7 @@
       await flushPending(u.id);
       if(pendingWrites.length){const local=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');if(local){await finish(u,Object.assign(blank(),local),false);setSt('Offline · pending sync');return;}throw new Error('Some changes are still waiting to sync.');}
       const rows=await getRows(u.id);
+      passwordAdded=rows.some(r=>r.collection==='meta'&&r.doc_id==='auth'&&r.payload?.password_enabled===true);
       if(rows.length){const s=fromRows(rows);s.__cloudLoaded=true;await finish(u,s,false);return;}
       let cached=null;try{cached=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');}catch(e){}
       if(cached&&(hasLegacy(cached)||pendingWrites.length)){await finish(u,Object.assign(blank(),cached),false);return;}
@@ -217,8 +218,8 @@
   }
   async function updatePassword() {
     const pw=$('auth-new-password')?.value||'',confirm=$('auth-confirm-password')?.value||'';if(pw.length<8)return say('Use at least 8 characters.',true);if(pw!==confirm)return say('Passwords do not match.',true);
-    say('Updating password…');const {error}=await client.auth.updateUser({password:pw});
-    if(error)return say(error.message,true);const {data}=await client.auth.getSession();if(data.session)await activate(data.session);
+    say('Saving password…');const {error}=await client.auth.updateUser({password:pw});
+    if(error)return say(error.message,true);passwordAdded=true;try{if(activeUid)await writeOne(activeUid,'meta','auth',{password_enabled:true});}catch(e){console.warn('Could not sync password setting',e);}const {data}=await client.auth.getSession();if(data.session)await activate(data.session);
   }
   async function google() {
     say('Opening Google sign-in…');const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:APP_URL}});
@@ -230,7 +231,7 @@
   function deactivate() {
     if(activeUid){try{lsSave();}catch(e){}}
     if(channel){client.removeChannel(channel);channel=null;}
-    user=null;activeUid=null;loadingUid=null;pendingUser=null;pendingLegacy=null;DB=null;B='';AU=null;A=null;S=blank();ready=false;got={};
+    user=null;activeUid=null;loadingUid=null;pendingUser=null;pendingLegacy=null;passwordAdded=false;DB=null;B='';AU=null;A=null;S=blank();ready=false;got={};
     document.body.classList.add('auth-mode');if($('lock'))$('lock').classList.remove('on');tab='code';otpEmail='';show('login');sched();
   }
   document.addEventListener('click',async e=>{
