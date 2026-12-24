@@ -554,9 +554,12 @@ const sInst=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);openS(`
 function mcur(){
   const d=$('f-d').value,ed=$('f-edate').value,a=$('f-s').value,b=$('f-e').value;
   if(!d||!ed||!a||!b)return null;
-  const s0=mins(d,a),e0=mins(ed,b);
+  const s0=mins(d,a);let e0=mins(ed,b);
+  // If the end date was left on the start date but the end time is earlier,
+  // treat it as an overnight trip automatically.
+  if(ed===d&&e0<s0)e0+=1440;
   if(e0<=s0)return null;
-  const next=ed!==d;
+  const next=Math.floor(e0/1440)>Math.floor(s0/1440);
   const r=calc(plan(rate()),s0,e0);
   return r&&Object.assign(r,{date:d,a,b,next,endDate:ed});
 }
