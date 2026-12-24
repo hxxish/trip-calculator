@@ -159,6 +159,13 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 
 /* Calm, consistent interaction polish */
 :root{--ease-out:cubic-bezier(.2,.75,.25,1)}
+#pn{opacity:0;transition:transform .34s var(--ease-out),opacity .24s var(--ease-out)}
+#sheet.on #pn{opacity:1}
+#toast{transform:translate(-50%,8px);transition:opacity .22s var(--ease-out),transform .28s var(--ease-out)}
+#toast.on{transform:translate(-50%,0)}
+.chipb.on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 35%,transparent)}
+#live.on .lf{animation:fare-enter .35s var(--ease-out) both}
+@keyframes fare-enter{from{opacity:.65;transform:translateY(7px) scale(.985)}to{opacity:1;transform:none}}
 button,.card,.tile,.chip,.chipb,input,select{transition:background-color .2s var(--ease-out),border-color .2s var(--ease-out),box-shadow .2s var(--ease-out),color .2s var(--ease-out),transform .2s var(--ease-out),opacity .2s var(--ease-out)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 28%,transparent);outline-offset:2px}
 button:not(:disabled):active{transform:scale(.975)}
@@ -447,7 +454,7 @@ function go(){
 async function finish(){
   const r=ecur();if(!r){toast('The end must be after the start');return}
   const sd=new Date(r.s0*6e4),ed=new Date(r.e0*6e4);
-  const t=await store(r,{name:A.name,type:r.type,date:dts(sd),a:tms(sd),b:tms(ed),next:dts(sd)!==dts(ed),xc:A.xc||0,xd:A.xd||'',paid:paidV(),cust:$('f-c').value.trim(),from:$('f-fr').value.trim(),to:$('f-to').value.trim()});
+  const t=await store(r,{name:$('f-nm')?.value.trim()||A.name,type:r.type,date:dts(sd),a:tms(sd),b:tms(ed),next:dts(sd)!==dts(ed),xc:A.xc||0,xd:A.xd||'',paid:paidV(),cust:$('f-c').value.trim(),from:$('f-fr').value.trim(),to:$('f-to').value.trim()});
   A=null;saveA();live=false;vib();sched();MODE='';
   openS(`<div class="ok">✓</div><h2>Trip saved</h2><div class="mu">${t.id} · ${t.dur} min</div><div class="bd"><div class="big">${money(t.total)}</div>${lines(r,t.xc)}</div><div class="r2" style="margin-top:16px"><button class="btn" data-act="bill" data-id="${t.id}">Bill</button><button class="btn" data-act="close">Done</button></div>`);
 }
@@ -469,7 +476,7 @@ const closeS=()=>{MODE='';$('sheet').classList.remove('on')};
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 const sStart=()=>{MODE='';openS(`<h2>Start a trip</h2>${fld('f-nm','Trip name (optional)','text','placeholder="e.g. Airport run" autocomplete="off"')}${seg()}${fld('f-s','Start time','time','value="'+nowT()+'"')}<button class="btn" data-now="f-s" style="margin-top:8px;width:100%">Set to now</button><button class="btn pri" data-act="go">Start trip</button>`)};
 const sManual=t=>{MODE='man';EID=t?t.id:null;t=t||{};openS(`<h2>${EID?'Edit trip '+EID:'Add a past trip'}</h2>${fld('f-nm','Trip name','text','autocomplete="off" value="'+esc(t.name)+'"')}${seg(t.type)}${fld('f-d','Date','date','value="'+(t.date||today())+'"')}<div class="r2"><div>${fld('f-s','Start','time','value="'+(t.a||'')+'"')}</div><div>${fld('f-e','End','time','value="'+(t.b||'')+'"')}</div></div><div class="r2" style="margin-top:8px"><button class="btn" data-now="f-s">Start now</button><button class="btn" data-now="f-e">End now</button></div>${fld('f-x','Extra cost (MVR)','number','inputmode="decimal" min="0" value="'+(t.xc||'')+'"')}${fld('f-xd','Extra cost detail','text','value="'+esc(t.xd)+'"')}${payf(t)}<div class="bd" id="mp"></div><button class="btn pri" data-act="msave">${EID?'Save changes':'Save trip'}</button>`);mprev()};
-const sEnd=()=>{MODE='end';openS(`<h2>End trip</h2><div class="r2"><div>${fld('f-s','Start','time','value="'+tms(new Date(A.S))+'"')}</div><div>${fld('f-e','End','time','value="'+nowT()+'"')}</div></div><button class="btn" data-now="f-e" style="margin-top:8px;width:100%">Set end to now</button>${seg(A.type)}${payf({})}<div class="bd" id="mp"></div><button class="btn pri" data-act="fsave">Save trip</button>`);mprev()};
+const sEnd=()=>{MODE='end';openS(`<h2>End trip</h2>${fld('f-nm','Trip name','text','autocomplete="off" value="'+esc(A.name)+'"')}<div class="r2"><div>${fld('f-s','Start','time','value="'+tms(new Date(A.S))+'"')}</div><div>${fld('f-e','End','time','value="'+nowT()+'"')}</div></div><button class="btn" data-now="f-e" style="margin-top:8px;width:100%">Set end to now</button>${seg(A.type)}${payf({})}<div class="bd" id="mp"></div><button class="btn pri" data-act="fsave">Save trip</button>`);mprev()};
 const sExp=x=>{MODE='';XID=x?x.id:null;x=x||{};openS(`<h2>${XID?'Edit expense':'Add expense'}</h2>${fld('f-ed','Date','date','value="'+(x.date||today())+'"')}${fld('f-el','Detail','text','placeholder="e.g. fuel, repairs" autocomplete="off" value="'+esc(x.label)+'"')}${fld('f-ea','Amount (MVR)','number','inputmode="decimal" min="0" value="'+(x.amt||'')+'"')}<button class="btn pri" data-act="esave">${XID?'Save changes':'Add expense'}</button>`)};
 function billD(t){
   const v=S.set.veh||{},m=[['Bill no.',t.id],['Date',t.date],['Time',t.a+' – '+t.b+(t.next?' (+1d)':'')+' · '+t.dur+' min']];
