@@ -276,10 +276,6 @@ input,select{accent-color:var(--ac)}
 <div class="rw" style="margin-top:6px"><button class="lnk" style="color:inherit" data-act="min">Back to home</button><button class="lnk" id="cx" style="color:inherit" data-act="cancel">Cancel trip</button></div>
 </div></div>
 
-<div id="lock"><div class="lk"><div class="ok" style="margin:0 auto 10px;background:var(--acx);color:var(--ac)">🔒</div><h2>Welcome back</h2><div style="opacity:.85" id="lu"></div>
-<input id="lp" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off"><div id="le" class="le"></div>
-<button class="start" id="lb" data-act="unlock">Unlock</button><button class="lnk" style="color:inherit" data-act="forgot">Forgot PIN?</button>
-<div id="lfg" hidden><p style="font-size:14px">This erases all trips on this phone and removes the login. If you have a backup file, you can import it afterwards.</p><button class="end" id="lrs2" style="margin-top:6px" data-act="lreset">Erase everything on this phone</button></div></div></div>
 <div id="sheet"><div class="bk"></div><div id="pn"></div></div>
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <div id="toast"></div>
@@ -303,7 +299,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const DEF=[{id:'st',name:'Pickup standard',veh:'Pickup',base:420,pm:7,night:1,nb:600,npm:10},{id:'sp',name:'Pickup special',veh:'Pickup',base:660,pm:11,night:0,nb:0,npm:0}];
 const dSet=()=>({plans:DEF.map(p=>({...p})),cats:[{id:'rent',name:'Pickup rent',amt:0}],name:'',u:0});
 let S={trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()},DB=null,B='',ready=false,got={},tab='home',mon=today().slice(0,7),live=false,A=null,raf=0,payFilter='all',Qs='',sy={},syncing=0,sty,WL=null;
-let MODE='',EID=null,XID=null,DP=null,UN=null,TH='auto',AU=null,fails=0,lastHide=0;
+let MODE='',EID=null,XID=null,DP=null,UN=null,TH='auto',lastHide=0;
 
 let Q_SCOPE='guest',KQ='tripcalc.portqueue.guest.vehicle';
 let QD=null, QTYPE='Lorry', QVEH={type:'',code:''}, QSTATUS='Connecting…', QUPDATED=null, QBUSY=false, QALERT=false, QPOSALERT=false, QPREVCALLED=false, QPREVPOS=null, QERROR='';
@@ -328,7 +324,7 @@ try{QPOSALERT=localStorage.getItem(KQPA)==='1';QALERT=localStorage.getItem(KQCA)
 try{QVEH=JSON.parse(localStorage.getItem(KQ)||'null')||QVEH}catch(e){}
 try{QLASTSTATE=JSON.parse(localStorage.getItem(KQSTATE)||'null')}catch(e){QLASTSTATE=null}
 if(QLASTSTATE&&QLASTSTATE.vehicle===QVEH.type+'|'+qnorm(QVEH.code)){QPREVCALLED=!!QLASTSTATE.called;QPREVPOS=QLASTSTATE.position}
-let K='tripcalc.v1',KA='tripcalc.active';const KS='tripcalc.sync',KT='tripcalc.theme',KL='tripcalc.auth';
+let K='tripcalc.v1',KA='tripcalc.active';const KS='tripcalc.sync',KT='tripcalc.theme';
 const plan=id=>S.set.plans.find(p=>p.id===id)||S.set.plans[0];
 
 /* Fare rules (rates come from Settings) */
@@ -554,32 +550,6 @@ const sVeh=()=>{const v=S.set.veh||{};MODE='';openS(`<h2>Vehicle profile</h2>${f
 const sName=()=>{MODE='';openS(`<h2>Your name</h2>${fld('f-n','Name','text','autocomplete="off" value="'+esc(S.set.name)+'"')}<button class="btn pri" data-act="nsave">Save</button>`)};
 const sPlan=id=>{const p=S.set.plans.find(x=>x.id===id)||{veh:'Lorry',night:0},N=k=>p[k]==null?'':p[k];MODE='';XID=id||null;openS(`<h2>${id?'Edit rate plan':'New rate plan'}</h2>${fld('f-n','Plan name','text','placeholder="e.g. Lorry standard" value="'+esc(p.name)+'"')}<label>Vehicle</label><div class="seg"><label><input type="radio" name="vh" value="Pickup" ${p.veh==='Pickup'?'checked':''}><b>Pickup</b></label><label><input type="radio" name="vh" value="Lorry" ${p.veh!=='Pickup'?'checked':''}><b>Lorry</b></label></div><div class="r2"><div>${fld('f-b','First hour (MVR)','number','inputmode="decimal" value="'+N('base')+'"')}</div><div>${fld('f-m','Per minute after (MVR)','number','inputmode="decimal" value="'+N('pm')+'"')}</div></div><label>Night rules (first hour changes if the trip passes 23:00, night ends 6:00)</label><div class="seg"><label><input type="radio" name="ng" value="1" ${p.night?'checked':''}><b>On</b></label><label><input type="radio" name="ng" value="0" ${p.night?'':'checked'}><b>Off</b></label></div><div class="r2"><div>${fld('f-nb','Night first hour','number','inputmode="decimal" value="'+N('nb')+'"')}</div><div>${fld('f-nm2','Night per minute','number','inputmode="decimal" value="'+N('npm')+'"')}</div></div><button class="btn pri" data-act="psave">Save plan</button>`)};
 const sCat=id=>{const c=S.set.cats.find(x=>x.id===id)||{};MODE='';XID=id||null;openS(`<h2>${id?'Edit cost':'Add monthly cost'}</h2>${fld('f-n','Name','text','placeholder="e.g. Phone bill" value="'+esc(c.name)+'"')}${fld('f-a','Monthly amount (MVR)','number','inputmode="decimal" value="'+(c.amt==null?'':c.amt)+'"')}<p class="mu">These are spread over the month to set your daily goal.</p><button class="btn pri" data-act="csave">Save</button>`)};
-const rnd=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function hp(p,s){
-  if(window.crypto&&crypto.subtle){
-    const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);
-    const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(s),iterations:100000,hash:'SHA-256'},k,256);
-    return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-  }
-  let h=5381;for(const c of s+p+s)h=(h*33^c.charCodeAt(0))>>>0;return 'f'+h;
-}
-function lockNow(){if(!AU)return;$('lock').classList.add('on');$('lp').value='';$('le').textContent='';setT($('lu'),AU.u);setTimeout(()=>$('lp').focus(),60)}
-async function unlock(){
-  const b=$('lb');if(b.disabled)return;
-  if(await hp($('lp').value,AU.s)===AU.h){fails=0;$('lock').classList.remove('on');$('lp').value='';$('lfg').hidden=true}
-  else{fails++;$('lp').value='';$('le').textContent=fails>=5?'Wrong PIN. Wait a moment.':'Wrong PIN';if(fails>=5){b.disabled=true;setTimeout(()=>{b.disabled=false},Math.min(30,fails*3)*1000)}}
-}
-const sLogin=m=>{MODE='';XID=m;openS(`<h2>${m==='new'?'Set up login':m==='change'?'Change PIN':'Remove login'}</h2>${m==='new'?fld('f-lu','Username','text','autocomplete="off" autocapitalize="none"'):fld('f-lo','Current PIN','password','inputmode="numeric" maxlength="8"')}${m==='remove'?'':fld('f-ln','New PIN (4 to 8 digits)','password','inputmode="numeric" maxlength="8"')+fld('f-lc','Repeat PIN','password','inputmode="numeric" maxlength="8"')}${m==='new'?'<p class="mu">This locks the app on this phone only. If you forget the PIN, the only way back in is to erase the phone’s data, so keep a backup.</p>':''}<button class="btn pri" data-act="lsave">${m==='new'?'Save login':m==='change'?'Change PIN':'Remove login'}</button>`)};
-async function lsave(){
-  const m=XID,g=i=>$(i)?$(i).value.trim():'';
-  if(m!=='new'&&await hp(g('f-lo'),AU.s)!==AU.h){toast('Current PIN is wrong');return}
-  if(m==='remove'){AU=null;try{localStorage.removeItem(KL)}catch(e){}closeS();sched();toast('Login removed');return}
-  const u=m==='new'?g('f-lu'):AU.u,p=g('f-ln');
-  if(!u){toast('Enter a username');return}
-  if(!/^\d{4,8}$/.test(p)){toast('PIN must be 4 to 8 digits');return}
-  if(p!==g('f-lc')){toast('The PINs do not match');return}
-  const sl=rnd();AU={u,s:sl,h:await hp(p,sl)};lsSet(KL,AU);closeS();sched();toast(m==='new'?'Login is on':'PIN changed');
-}
 const sInst=()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);openS(`<h2>Add to your phone</h2><p class="mu">${ios?'In Safari, tap the Share button, then “Add to Home Screen”.':'In Chrome, tap the ⋮ menu, then “Add to Home screen” or “Install app”.'}</p><p class="mu">It then opens from your home screen like an app, and your trips stay saved.</p><button class="btn pri" data-act="close">Got it</button>`)};
 function mcur(){
   const d=$('f-d').value,a=$('f-s').value,b=$('f-e').value;if(!d||!a||!b)return null;
@@ -721,7 +691,7 @@ function paint(){
   document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+tab));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===tab));
   $('live').classList.toggle('on',!!A&&live);
-  const h=new Date().getHours(),nm=S.set.name||(AU?AU.u:'');
+  const h=new Date().getHours(),nm=S.set.name||'';
   setT($('gr'),(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(nm?', '+nm:''));
   setT($('hd'),new Date().toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long'}));
   $('hs').hidden=!!A;$('hr').hidden=!A;$('ic').hidden=SA;
@@ -757,7 +727,7 @@ function paint(){
   $('rmd').hidden=!rem.length;setH($('rmdt'),rem.map(a=>`${a[0]} ${a[1]<0?'expired '+(-a[1])+' days ago':a[1]===0?'expires today':'expires in '+a[1]+' days'}`).join('<br>'));
   $('bkrem').hidden=!(backupOn()&&backupDue());$('bktoggle').textContent=backupOn()?'On':'Off';$('bktoggle').classList.toggle('on',backupOn());
   setH($('veh'),ve.plate||ve.name?`<div class="rw"><b>${esc(ve.name||'Vehicle')}</b><span class="mu">${esc(ve.plate||'')}</span></div><div class="mu">${esc(ve.driver||'No driver set')}${ve.biz?' · '+esc(ve.biz):''}</div>`:'<div class="mu">Add your vehicle, driver and business details. They appear on every bill.</div>');
-  setH($('acc'),AU?`<div class="rw" style="align-items:center"><div><b>${esc(AU.u)}</b><div class="mu">Login is on for this phone</div></div><button class="btn" data-act="lockn">Lock</button></div><div class="ar"><button class="del e" data-act="lchg">Change PIN</button><button class="del" data-act="lrem">Remove login</button></div>`:'<div class="rw" style="align-items:center"><div><b>Login</b><div class="mu">Protect the app with a username and PIN</div></div><button class="btn" data-act="lnew">Set up</button></div>');
+  $('acc').hidden=true;
   document.querySelectorAll('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.id===TH));
   wl();
 }
@@ -776,9 +746,7 @@ const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=
   name:sName,nsave(){S.set.name=$('f-n').value.trim();saveSet();closeS()},
   padd(){sPlan()},pedit:sPlan,psave,cadd(){sCat()},cedit:sCat,csave,
   bk:exportD,imp(){$('imp').click()},
-  unlock,forgot(){$('lfg').hidden=!$('lfg').hidden},
-  lreset(){const b=$('lrs2');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to erase everything';setTimeout(()=>{b.classList.remove('arm');b.textContent='Erase everything on this phone'},3000)}else{[K,KA,KL].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()}},
-  lockn(){lockNow()},lnew(){sLogin('new')},lchg(){sLogin('change')},lrem(){sLogin('remove')},lsave,
+  
   qrefresh(){qpoll()},qsave,qalerts,qposalerts,qclearhistory,qtab(id){QTYPE=id;qrender()},
   install(){if(DP){DP.prompt();DP=null}else sInst()},
   open(){live=true;sched();tick()},min(){live=false;sched()},
@@ -803,7 +771,7 @@ document.addEventListener('input',e=>{
   else if(i&&i.startsWith('f-'))mprev();
 });
 document.addEventListener('change',e=>{if(e.target.name==='rt')mprev()});
-document.addEventListener('visibilitychange',()=>{if(A)saveA();tick();sched();wl();if(document.visibilityState==='visible'&&QVEH.code&&tab==='queue')qpoll();if(document.visibilityState==='hidden')lastHide=Date.now();else if(AU&&lastHide&&Date.now()-lastHide>3e5)lockNow()});
+document.addEventListener('visibilitychange',()=>{if(A)saveA();tick();sched();wl();if(document.visibilityState==='visible'&&QVEH.code&&tab==='queue')qpoll();if(document.visibilityState==='hidden')lastHide=Date.now()});
 addEventListener('beforeunload',e=>{if(A){saveA();e.preventDefault();e.returnValue=''}});
 addEventListener('pagehide',()=>{if(A)saveA()});
 addEventListener('pageshow',()=>{if(A){live=true;tick();sched();wl()}});
@@ -816,9 +784,6 @@ $('imp').addEventListener('change',async e=>{
 
 /* Start */
 try{A=JSON.parse(localStorage.getItem(KA)||'null')}catch(e){}
-try{AU=JSON.parse(localStorage.getItem(KL)||'null')}catch(e){}
-if(AU)lockNow();
-$('lp').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
 if(A){live=true;syncX()}
 try{TH=localStorage.getItem(KT)||'auto'}catch(e){}
 if(TH!=='auto')document.documentElement.dataset.theme=TH;
