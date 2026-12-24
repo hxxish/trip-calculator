@@ -7,9 +7,9 @@
 <meta name="claude:search" content="A trip fare calculator and logbook in Maldivian rufiyaa for drivers. Start a trip, watch the fare run live with day, night and special rates, add extra costs, save trips, log expenses and see monthly profit and trip minutes. Similar to a taxi meter and earnings tracker.">
 <meta name="theme-color" content="#f3f6f4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trips"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#f3f6f4;--card:#ffffff;--tx:#172522;--mu:#687873;--ac:#28766b;--ac2:#3f8177;--acx:#f8fcfa;--bd:#dce6e1;--bad:#b94f4a;--soft:#e6f0ec;--bad-soft:#f8eae8;--good:#34765e;--warn:#a36a2f;--sh:0 6px 22px rgba(26,59,48,.07);--overlay:rgba(12,25,21,.48);
+:root{--bg:#f3f6f4;--card:#ffffff;--tx:#172522;--mu:#687873;--ac:#28766b;--ac2:#3f8177;--acx:#f8fcfa;--bd:#dce6e1;--bad:#b94f4a;--on-bad:#ffffff;--soft:#e6f0ec;--bad-soft:#f8eae8;--good:#34765e;--warn:#a36a2f;--sh:0 6px 22px rgba(26,59,48,.07);--overlay:rgba(12,25,21,.48);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101816;--card:#19231f;--tx:#e7efeb;--mu:#9aa9a2;--ac:#83bcaf;--ac2:#60998c;--acx:#10231d;--bd:#2c3a34;--bad:#e28b80;--soft:#23352e;--bad-soft:#392725;--good:#8fc5a5;--warn:#e0b477;--sh:0 8px 26px rgba(0,0,0,.22);--overlay:rgba(0,0,0,.62);color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101816;--card:#19231f;--tx:#e7efeb;--mu:#9aa9a2;--ac:#83bcaf;--ac2:#60998c;--acx:#10231d;--bd:#2c3a34;--bad:#e28b80;--on-bad:#2a1715;--soft:#23352e;--bad-soft:#392725;--good:#8fc5a5;--warn:#e0b477;--sh:0 8px 26px rgba(0,0,0,.22);--overlay:rgba(0,0,0,.62);color-scheme:dark}}
 :root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{--bg:#101816;--card:#19231f;--tx:#e7efeb;--mu:#9aa9a2;--ac:#83bcaf;--ac2:#60998c;--acx:#10231d;--bd:#2c3a34;--bad:#e28b80;--soft:#23352e;--bad-soft:#392725;--good:#8fc5a5;--warn:#e0b477;--sh:0 8px 26px rgba(0,0,0,.22);--overlay:rgba(0,0,0,.62);color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -51,7 +51,7 @@ input[type=text],input[type=number],input[type=date],input[type=time]{width:100%
 .seg input{display:none}.seg b{display:block}.seg small{opacity:.75;font-size:12px}
 .seg label:has(input:checked){background:var(--ac);color:var(--acx);border-color:var(--ac)}
 .del{margin-top:8px;border:1px solid var(--bd);background:none;color:var(--bad);border-radius:9px;padding:7px 12px;font-size:13px}
-.del.arm{background:var(--bad);color:#fff;border-color:var(--bad)}
+.del.arm{background:var(--bad);color:var(--on-bad);border-color:var(--bad)}
 .empty{text-align:center;color:var(--mu);padding:22px}
 .bd{margin-top:12px;font-size:14px}.bd .rw{padding:3px 0}.bd .big{margin-bottom:6px}
 .big{font-size:34px;font-weight:800}
@@ -78,7 +78,7 @@ input[type=text],input[type=number],input[type=date],input[type=time]{width:100%
 .glass input::placeholder{color:color-mix(in srgb,var(--acx) 60%,transparent)}
 .glass .bd{margin:0 0 4px}
 .end{margin-top:auto;width:100%;padding:17px;border:0;border-radius:16px;background:var(--acx);color:var(--bad);font-size:18px;font-weight:800}
-.end.arm{background:var(--bad);color:#fff}
+.end.arm{background:var(--bad);color:var(--on-bad)}
 .dot{width:10px;height:10px;border-radius:50%;background:currentColor;animation:pl 1.4s infinite;display:inline-block}
 @keyframes pl{50%{opacity:.25;transform:scale(.7)}}
 .bump{animation:bp .3s}@keyframes bp{40%{transform:scale(1.04)}}
@@ -137,11 +137,11 @@ input[type=tel],input[type=password]{width:100%;padding:12px;border:1px solid va
 .qtabs{display:flex;gap:8px;margin:12px 0}
 .qtabs button{flex:1;min-height:48px;padding:13px 16px;font-weight:750;font-size:14px}
 .qmine{background:var(--soft);border:1px solid var(--bd);border-radius:16px;padding:14px;margin:12px 0}
-#qhome{border-color:color-mix(in srgb,var(--ac) 38%,var(--bd));background:color-mix(in srgb,var(--q-accent) 5%,var(--card))}
+#qhome{border-color:color-mix(in srgb,var(--ac) 38%,var(--bd));background:color-mix(in srgb,var(--ac) 5%,var(--card))}
 .qhome-state{display:flex;align-items:center;gap:10px}
-.qhome-state strong{font-size:32px;line-height:1.1;letter-spacing:-.03em;color:var(--q-accent)}
-.qhome-badge{font-size:12px;font-weight:700;color:var(--q-accent);background:color-mix(in srgb,var(--q-accent) 13%,var(--card));border:1px solid color-mix(in srgb,var(--q-accent) 24%,var(--bd));border-radius:99px;padding:5px 10px}
-.qhome-label{font-size:13px;font-weight:800;color:var(--q-accent)}
+.qhome-state strong{font-size:32px;line-height:1.1;letter-spacing:-.03em;color:var(--ac)}
+.qhome-badge{font-size:12px;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 13%,var(--card));border:1px solid color-mix(in srgb,var(--ac) 24%,var(--bd));border-radius:99px;padding:5px 10px}
+.qhome-label{font-size:13px;font-weight:800;color:var(--ac)}
 .qhome-note{font-size:12px;color:var(--mu)}
 .qhome-state.called{align-items:flex-start;flex-direction:column;gap:3px}
 
@@ -490,11 +490,11 @@ function billC(d){
   y+=8;d.rows.forEach(m=>R(m[0],m[1]));
   if(d.xd){x.textAlign='left';x.fillStyle=muted;x.font='22px sans-serif';x.fillText('Extra: '+d.xd,P,y,W-2*P);y+=46}
   y-=10;x.fillStyle=soft;rr(P,y,W-2*P,96,1,1);
-  x.fillStyle='#1b2b29';x.textAlign='left';x.font='700 28px sans-serif';x.fillText('TOTAL',P+24,y+60);
+  x.fillStyle=ink;x.textAlign='left';x.font='700 28px sans-serif';x.fillText('TOTAL',P+24,y+60);
   x.fillStyle=accent;x.textAlign='right';x.font='800 48px sans-serif';x.fillText(d.total,W-P-24,y+64);
   y+=96+34;const col=d.paid?accent:danger;x.strokeStyle=col;x.lineWidth=4;rr((W-200)/2,y,200,56);
   x.fillStyle=col;x.textAlign='center';x.font='800 30px sans-serif';x.fillText(d.paid?'PAID':'UNPAID',W/2,y+40);
-  y+=56+46;x.fillStyle='#6a7a77';x.font='22px sans-serif';x.fillText('Thank you for riding with us',W/2,y);
+  y+=56+46;x.fillStyle=muted;x.font='22px sans-serif';x.fillText('Thank you for riding with us',W/2,y);
   return c;
 }
 function pdfFrom(c){
@@ -734,7 +734,7 @@ const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=
   bimg(id){billC(billD(S.trips.find(x=>x.id===id))).toBlob(b=>shareFile(b,'bill-'+id+'.png','image/png'),'image/png')},
   bpdf(id){shareFile(pdfFrom(billC(billD(S.trips.find(x=>x.id===id)))),'bill-'+id+'.pdf','application/pdf')},
   vsave(){const g=i=>$(i).value.trim();S.set.veh={name:g('f-vn'),plate:g('f-vp'),driver:g('f-vd'),dphone:g('f-vq'),biz:g('f-vb'),bphone:g('f-vt'),reg:$('f-vr').value,ins:$('f-vi').value};saveSet();closeS()},
-  th(id){TH=id;try{localStorage.setItem(KT,id)}catch(e){}if(id==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=id;sched()},
+  th(id){TH=id;try{localStorage.setItem(KT,id)}catch(e){}if(id==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=id;const tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();sched()},
   copy(id){copyT(billT(S.trips.find(t=>t.id===id)))},
   paid(id){put('trips',Object.assign({},S.trips.find(t=>t.id===id),{paid:true}))},
   undo(){const f=UN;UN=null;$('toast').classList.remove('on');f&&f()},
@@ -783,6 +783,7 @@ $('lp').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
 if(A){live=true;syncX()}
 try{TH=localStorage.getItem(KT)||'auto'}catch(e){}
 if(TH!=='auto')document.documentElement.dataset.theme=TH;
+const themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 const SA=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();DP=e});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
