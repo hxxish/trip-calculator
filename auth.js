@@ -39,18 +39,19 @@
       gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Bring your existing data?</h1><p class="ag-sub">This phone has '+pendingLegacy.trips.length+' trips and '+pendingLegacy.exp.length+' expenses saved locally. Import them into '+escA(pendingUser.email)+'&#39;s account?</p><div class="ag-actions"><button class="ag-btn primary" data-auth-action="migrate">Import this phone&#39;s data</button><button class="ag-btn" data-auth-action="fresh">Start with an empty account</button></div><p class="ag-small">The original local data will be kept on this phone.</p><div id="auth-status" class="ag-status"></div></div>';
       return;
     }
-    if (view === 'reset') {
-      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Choose a new password</h1><p class="ag-sub">Set a new password for your account.</p><label class="ag-field">New password</label><input class="ag-input" id="auth-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><button class="ag-btn primary" data-auth-action="update-password">Update password</button><div id="auth-status" class="ag-status"></div></div>';
+    if (view === 'reset' || view === 'set-password') {
+      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>'+(view==='reset'?'Choose a new password':'Add a password')+'</h1><p class="ag-sub">Use at least 8 characters.</p><label class="ag-field">New password</label><input class="ag-input" id="auth-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label class="ag-field">Confirm password</label><input class="ag-input" id="auth-confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat password"><button class="ag-btn primary" data-auth-action="update-password">Save password</button><button class="ag-btn" data-auth-action="cancel-password">Cancel</button><div id="auth-status" class="ag-status"></div></div>';
       return;
     }
-    const code = tab === 'code';
-    gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Welcome back</h1><p class="ag-sub">Sign in to access your trips and earnings on any device.</p>' +
-      '<button class="ag-btn google" data-auth-action="google"><b style="font-size:18px">G</b> Continue with Google</button><div class="ag-divider">or use email</div>' +
-      '<div class="ag-tabs"><button class="'+(code?'on':'')+'" data-auth-action="tab-code">Email code</button><button class="'+(!code?'on':'')+'" data-auth-action="tab-password">Password</button></div>' +
-      '<label class="ag-field">Email address</label><input class="ag-input" id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" value="'+escA(otpEmail)+'">' +
-      (code ? (otpEmail ? '<label class="ag-field">6-digit code</label><input class="ag-input ag-code" id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button class="ag-btn primary" data-auth-action="verify-otp">Verify code</button><button class="ag-link" data-auth-action="resend-otp">Send another code</button>' : '<button class="ag-btn primary" data-auth-action="send-otp">Send sign-in code</button>') :
-      '<label class="ag-field">Password</label><input class="ag-input" id="auth-password" type="password" autocomplete="current-password" placeholder="Your password"><button class="ag-btn primary" data-auth-action="password-login">Sign in</button><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><button class="ag-link" data-auth-action="signup">Create account</button><button class="ag-link" data-auth-action="forgot">Forgot password?</button></div>') +
-      '<div id="auth-status" class="ag-status"></div><p class="ag-small">Your trips and financial records are private to your account.</p></div>';
+    if (view === 'verify') {
+      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Check your email</h1><p class="ag-sub">Enter the 6-digit verification code sent to '+escA(otpEmail)+'.</p><label class="ag-field">Verification code</label><input class="ag-input ag-code" id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"><button class="ag-btn primary" data-auth-action="verify-otp">Verify email</button><button class="ag-link" data-auth-action="resend-otp">Send another code</button><div id="auth-status" class="ag-status"></div></div>';
+      return;
+    }
+    if (view === 'signup') {
+      gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Create your account</h1><p class="ag-sub">Save your trips and access them on any device.</p><label class="ag-field">Email address</label><input class="ag-input" id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" value="'+escA(otpEmail)+'"><label class="ag-field">Password</label><input class="ag-input" id="auth-password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"><label class="ag-field">Confirm password</label><input class="ag-input" id="auth-confirm" type="password" autocomplete="new-password" minlength="8" placeholder="Repeat password"><button class="ag-btn primary" data-auth-action="signup">Create account</button><button class="ag-btn google" data-auth-action="google"><b style="font-size:18px">G</b> Sign up with Google</button><button class="ag-link" data-auth-action="back-login">Already have an account? Log in</button><div id="auth-status" class="ag-status"></div></div>';
+      return;
+    }
+    gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Welcome back</h1><p class="ag-sub">Log in to access your trips and earnings.</p><button class="ag-btn google" data-auth-action="google"><b style="font-size:18px">G</b> Continue with Google</button><div class="ag-divider">or log in with email</div><label class="ag-field">Email address</label><input class="ag-input" id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" value="'+escA(otpEmail)+'"><label class="ag-field">Password</label><input class="ag-input" id="auth-password" type="password" autocomplete="current-password" placeholder="Your password"><button class="ag-btn primary" data-auth-action="password-login">Log in</button><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><button class="ag-link" data-auth-action="open-signup">Create account</button><button class="ag-link" data-auth-action="forgot">Forgot password?</button></div><div id="auth-status" class="ag-status"></div><p class="ag-small">Your trip records are private to your account.</p></div>';
   }
   function blank() { return {trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()}; }
   function hasLegacy(p) {
@@ -126,9 +127,15 @@
     if(channel)client.removeChannel(channel);
     channel=client.channel('tripcalc-'+uid).on('postgres_changes',{event:'*',schema:'public',table:TABLE,filter:'user_id=eq.'+uid},()=>syncCloud(uid)).subscribe();
   }
+  function isGoogleOnly() {
+    const identities=user?.identities||[];
+    return identities.some(x=>x.provider==='google') && !identities.some(x=>x.provider==='email');
+  }
   function accountCard() {
     if(!user||!$('acc'))return;
-    $('acc').innerHTML='<div class="rw" style="align-items:center"><div style="min-width:0"><b>Account</b><div class="mu" style="overflow-wrap:anywhere">'+escA(user.email||'Google account')+'</div><div class="mu">Cloud sync enabled</div></div><button class="btn" data-auth-action="signout">Sign out</button></div>';
+    const googleOnly=isGoogleOnly();
+    $('acc').innerHTML='<div class="rw" style="align-items:center"><div style="min-width:0"><b>Account</b><div class="mu" style="overflow-wrap:anywhere">'+escA(user.email||'Google account')+'</div><div class="mu">Cloud sync enabled · '+(googleOnly?'Google sign-in':'Email and password')+'</div></div><button class="btn" data-auth-action="signout">Sign out</button></div>'+
+      (googleOnly?'<div class="ar" style="margin-top:12px"><button class="del e" data-auth-action="open-set-password">Add a password</button></div><div class="mu" style="margin-top:6px">You can also log in with your email and a password.</div>':'');
     if($('sst'))$('sst').textContent='Synced to your Trip Calculator account. Trips, expenses and settings follow your login.';
   }
   const originalPaint=paint;
@@ -197,11 +204,11 @@
     if(error)return say(error.message,true);if(data.session)await activate(data.session);
   }
   async function signup() {
-    const em=email(),pw=pass();if(!em||!pw)return say('Enter your email and choose a password.',true);
-    if(pw.length<8)return say('Use at least 8 characters for your password.',true);
+    const em=email(),pw=pass(),confirm=$('auth-confirm')?.value||'';if(!em||!pw)return say('Enter your email and choose a password.',true);
+    if(pw.length<8)return say('Use at least 8 characters for your password.',true);if(pw!==confirm)return say('Passwords do not match.',true);
     say('Creating your account…');const {data,error}=await client.auth.signUp({email:em,password:pw,options:{emailRedirectTo:APP_URL}});
     if(error)return say(error.message,true);if(data.session){await activate(data.session);return;}
-    otpEmail=em;otpType='signup';tab='code';show('login');say('Check your email for the 6-digit confirmation code.');
+    otpEmail=em;otpType='signup';show('verify');say('Check your email for the 6-digit confirmation code.');
   }
   async function forgot() {
     const em=email();if(!em)return say('Enter your email address first.',true);
@@ -209,7 +216,7 @@
     if(error)return say(error.message,true);say('If an account exists, a password reset email has been sent.');
   }
   async function updatePassword() {
-    const pw=$('auth-new-password')?.value||'';if(pw.length<8)return say('Use at least 8 characters.',true);
+    const pw=$('auth-new-password')?.value||'',confirm=$('auth-confirm-password')?.value||'';if(pw.length<8)return say('Use at least 8 characters.',true);if(pw!==confirm)return say('Passwords do not match.',true);
     say('Updating password…');const {error}=await client.auth.updateUser({password:pw});
     if(error)return say(error.message,true);const {data}=await client.auth.getSession();if(data.session)await activate(data.session);
   }
@@ -233,12 +240,13 @@
     else if(a==='tab-password'){tab='password';otpEmail='';show('login');}
     else if(a==='google')await google();
     else if(a==='send-otp')await sendOtp();
-    else if(a==='resend-otp')await sendOtp();
+    else if(a==='resend-otp'){const em=otpEmail;if(!em)return; say('Sending another code…');const {error}=await client.auth.resend({type:'signup',email:em});if(error)say(error.message,true);else say('A new verification code has been sent.');}
     else if(a==='verify-otp')await verifyOtp();
     else if(a==='password-login')await passwordLogin();
     else if(a==='signup')await signup();
     else if(a==='forgot')await forgot();
-    else if(a==='update-password')await updatePassword();
+    else if(a==='update-password'){await updatePassword();if(activeUid){showApp();accountCard();}}
+
     else if(a==='migrate')await migrate();
     else if(a==='fresh')await fresh();
     else if(a==='signout')await signout();
