@@ -1,24 +1,17 @@
 const UPSTREAM = "https://my.port.mv/vehicle_queue_new_api";
-const ALLOWED_ORIGINS = new Set([
-  "https://hxxish.github.io",
-  "http://localhost:3000",
-  "http://127.0.0.1:3000"
-]);
 
-function cors(origin) {
+function cors() {
   return {
-    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://hxxish.github.io",
+    "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Accept, Content-Type",
-    "Access-Control-Max-Age": "86400",
-    "Vary": "Origin"
+    "Access-Control-Max-Age": "86400"
   };
 }
 
 export default {
   async fetch(request) {
-    const origin = request.headers.get("Origin") || "";
-    const headers = cors(origin);
+    const headers = cors();
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (request.method !== "GET") return Response.json({ error: "Method not allowed" }, { status: 405, headers });
     try {
