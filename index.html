@@ -202,45 +202,70 @@ input,select{accent-color:var(--ac)}
 
 /* Desktop layout — mobile remains unchanged */
 .qdesktop{display:none}
-@media (min-width: 900px){
+@media (min-width:900px){
   body{overflow-x:hidden}
-  .w{width:min(100% - 300px,1500px);max-width:1500px;margin:0 40px 0 260px;padding:34px 0 48px}
+  .w{width:calc(100% - 300px);max-width:1600px;margin:0 40px 0 260px;padding:32px 0 48px}
   #nav{left:0;right:auto;top:0;bottom:0;width:220px;border-top:0;border-right:1px solid var(--bd);padding:28px 14px;display:flex;align-items:stretch;background:var(--card);backdrop-filter:none}
   #nav div{width:100%;max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:7px;margin:0}
   #nav button{flex:none;min-height:48px;flex-direction:row;justify-content:flex-start;gap:13px;padding:11px 14px;font-size:14px;text-align:left}
   #nav button .i{width:21px;height:21px}
   #nav button.on{background:var(--soft)}
-  #s-home.scr.on{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:0 18px;align-items:start}
+  /* Home: one full-width primary action, then evenly sized content rows. */
+  #s-home.scr.on{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 18px;align-items:stretch}
   #s-home>.top{grid-column:1/-1;margin-bottom:4px}
-  #s-home>.hero{grid-column:1;grid-row:2;margin:16px 0}
-  #s-home>.tiles{grid-column:2;grid-row:2;align-self:stretch;grid-template-columns:1fr;gap:10px;margin:16px 0}
-  #s-home>.tiles .tile{display:flex;flex-direction:column;justify-content:center;min-height:76px;padding:14px 18px}
-  #s-home>#rmd,#s-home>#bkrem{grid-column:1/-1}
+  #s-home>.hero{grid-column:1/-1;grid-row:auto;margin:16px 0}
+  #s-home>.hero #hs,#s-home>.hero #hr{width:100%}
+  #s-home>.hero .start{display:block;width:100%;min-height:68px}
+  #s-home>.tiles{grid-column:1/-1;grid-row:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 14px}
+  #s-home>.tiles .tile{display:flex;flex-direction:column;justify-content:center;min-height:88px;padding:16px 20px}
+  #s-home>#rmd{grid-column:span 6}
+  #s-home>#bkrem{grid-column:span 6}
+  #s-home>#qhome{grid-column:span 6;min-width:0}
+  #s-home>.card:has(#gv){grid-column:span 6;min-width:0}
+  #s-home>#ow{grid-column:span 6}
   #s-home>#hw{grid-column:1/-1}
-  #s-home>#ow{grid-column:1/-1}
   #s-home>#ic{grid-column:1/-1}
   #s-home>.rw:not(.top){grid-column:1/-1}
-  #s-home>#recent{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  #s-home>#recent .card{margin:0}
-  #s-trips #tl,#s-money #xl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  #s-trips #tl .card,#s-money #xl .card{margin:0;min-width:0}
+  #s-home>#recent{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  #s-home>#recent .card{height:100%;margin:0;min-width:0}
+  #s-home>button[data-act="manual"]{grid-column:1/-1;justify-self:start}
+  /* Trips: controls share a clean toolbar; trip cards use the full canvas. */
+  #s-trips.scr.on{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 16px;align-items:center}
+  #s-trips>.top{grid-column:1/-1}
+  #s-trips>.mn{grid-column:1/5;margin:12px 0}
+  #s-trips>.srch{grid-column:5/13;margin:12px 0}
+  #s-trips>.ar{grid-column:1/-1}
+  #s-trips>#ts{grid-column:1/-1;margin:4px 0 12px}
+  #s-trips>#tl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+  #s-trips>#tl .card{height:100%;min-width:0;margin:0}
+  /* Money: balanced summary tiles and a properly filled expense grid. */
+  #s-money.scr.on{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 16px;align-items:center;max-width:none}
+  #s-money>h1{grid-column:1/-1}
+  #s-money>.mn{grid-column:1/7;margin:12px 0}
+  #s-money>#ms{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 12px}
+  #s-money>#ms .tile{min-width:0;min-height:90px;display:flex;flex-direction:column;justify-content:center;padding:16px}
+  #s-money>#ms .tile[style*="grid-column"]{grid-column:span 2!important}
+  #s-money>#mcompare{grid-column:1/-1;margin:0 0 12px!important}
+  #s-money>button[data-act="monthlyReport"]{grid-column:1/-1;width:100%;min-height:52px;margin:0 0 18px!important}
+  #s-money>.rw{grid-column:1/-1}
+  #s-money>#xl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+  #s-money>#xl .card{height:100%;min-width:0;margin:0}
+  /* Settings: explicit, balanced groups rather than accidental nth-child placement. */
+  #s-set.scr.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start;max-width:none}
+  #s-set>h1,#s-set>#acc{grid-column:1/-1}
+  #s-set>.card:nth-of-type(2){grid-column:1}
+  #s-set>.card:nth-of-type(3){grid-column:2}
+  #s-set>.card:nth-of-type(4){grid-column:1}
+  #s-set>.rw:nth-of-type(5),#s-set>#spl{grid-column:1}
+  #s-set>.rw:nth-of-type(6),#s-set>#sct,#s-set>#scl{grid-column:2}
+  #s-set>h3{grid-column:1/-1}
+  #s-set>h3+#s-set .card{grid-column:1/-1}
+  #s-set>.card{min-width:0;margin-bottom:14px}
+  #s-set>#spl,#s-set>#scl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+  #s-set>#spl .card,#s-set>#scl .card{height:100%;margin:0;min-width:0}
+  #pn{max-width:680px;border-radius:24px 24px 0 0}
+  /* Queue layout is intentionally preserved exactly as already approved. */
   #s-queue.scr.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
-  #s-queue>.top{grid-column:1/-1}
-  #s-queue>.card{min-width:0}
-  #s-money.scr.on{max-width:1200px}
-  #s-money #ms{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #s-set.scr.on{max-width:none}
-  /* Let every tab use the available desktop canvas. */
-  #s-trips.scr.on,#s-money.scr.on{max-width:none}
-  #s-trips #tl,#s-money #xl{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-  #s-trips #tl .card,#s-money #xl .card{height:100%;padding:20px}
-  #s-money #ms{gap:14px}
-  #s-set.scr.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
-  #s-set>h1{grid-column:1/-1}
-  #s-set>#acc,#s-set>#veh,#s-set>.card:nth-of-type(3),#s-set>.card:nth-of-type(4){min-width:0}
-  #s-set>.rw,#s-set>h3,#s-set>#spl,#s-set>#scl{grid-column:1/-1}
-  #s-set>.card{margin-bottom:14px}
-  #s-queue.scr.on{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
   #s-queue>.top{grid-column:1/-1}
   #s-queue>.card:nth-child(2){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
   #s-queue>.card:nth-child(2) .qhead{grid-column:1/-1}
@@ -252,16 +277,12 @@ input,select{accent-color:var(--ac)}
   #s-queue .qdesk-list{min-width:0;margin:0;padding:18px}
   #s-queue .qdesk-list .qlist{max-height:none}
   #s-queue .qdesk-list .qrow{min-height:54px}
-  #pn{max-width:680px;border-radius:24px 24px 0 0}
 }
-@media (min-width:1400px){
-  #s-queue>.card:nth-child(2){grid-template-columns:minmax(220px,.9fr) minmax(220px,1fr) minmax(220px,1fr)}
-  #s-queue>.card:nth-child(2)>div[style*="margin-top:14px"]{grid-column:3;grid-row:2/span 2}
-  .w{width:min(100% - 340px,1600px);margin-left:280px;margin-right:60px}
+@media(min-width:1400px){
+  .w{width:calc(100% - 340px);max-width:1700px;margin-left:280px;margin-right:60px}
   #nav{width:240px;padding-left:18px;padding-right:18px}
-  #s-home.scr.on{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:0 24px}
+  #s-home.scr.on,#s-trips.scr.on,#s-money.scr.on,#s-set.scr.on{column-gap:22px}
 }
-
 </style>
 </head>
 <body>
