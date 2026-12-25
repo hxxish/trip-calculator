@@ -278,6 +278,8 @@ input,select{accent-color:var(--ac)}
   #s-queue .qdesk-list .qrow{min-height:54px}
 }
 @media(min-width:1400px){
+  #s-queue>.card:nth-child(2){grid-template-columns:minmax(220px,.9fr) minmax(220px,1fr) minmax(220px,1fr)}
+  #s-queue>.card:nth-child(2)>div[style*="margin-top:14px"]{grid-column:3;grid-row:2/span 2}
   .w{width:calc(100% - 340px);max-width:1700px;margin-left:280px;margin-right:60px}
   #nav{width:240px;padding-left:18px;padding-right:18px}
   #s-home.scr.on,#s-trips.scr.on,#s-money.scr.on,#s-set.scr.on{column-gap:22px}
