@@ -355,6 +355,20 @@ input,select{accent-color:var(--ac)}
   #s-set>#spl,#s-set>#scl{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 }
 
+@media(min-width:900px){
+ #live{padding:34px 48px;overflow:auto}
+ #live .lw{max-width:1040px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);grid-template-rows:auto auto auto 1fr auto auto;column-gap:42px;align-content:center}
+ #live .lt,#live #lnm,#live .lf,#live .lsub{grid-column:1}
+ #live .lt{align-self:end}
+ #live .lf{font-size:clamp(64px,7vw,104px);margin:24px 0 10px}
+ #live .lsub{font-size:42px}
+ #live #lrs,#live #lb,#live .glass{grid-column:2}
+ #live #lrs{grid-row:1;align-self:end}
+ #live #lb{grid-row:2/span 2}
+ #live .glass{margin-top:16px}
+ #live .end{grid-column:1/-1;grid-row:5;min-height:62px;margin-top:28px}
+ #live .rw{grid-column:1/-1;grid-row:6}
+}
 </style>
 </head>
 <body>
@@ -442,7 +456,7 @@ input,select{accent-color:var(--ac)}
 <button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h8M19 6h1M4 12h2M13 12h7M4 18h9M20 18h0"/><circle cx="15.5" cy="6" r="2.5"/><circle cx="9.5" cy="12" r="2.5"/><circle cx="16.5" cy="18" r="2.5"/></svg>Settings</button>
 </div></nav>
 
-<div id="live"><div class="lw">
+<div id="live" role="dialog" aria-modal="true" aria-label="Active trip"><div class="lw">
 <div class="lt"><span><span class="dot"></span> Trip in progress</span><span class="badge" id="lbad">Day rate</span></div>
 <div id="lnm"><div class="live-trip-name"></div><div class="live-start-time"></div></div>
 <div class="lf" id="lf">MVR 0</div>
@@ -455,7 +469,7 @@ input,select{accent-color:var(--ac)}
 <div class="rw" style="margin-top:6px"><button class="lnk" style="color:inherit" data-act="min">Back to home</button><button class="lnk" id="cx" style="color:inherit" data-act="cancel">Cancel trip</button></div>
 </div></div>
 
-<div id="sheet"><div class="bk"></div><div id="pn"></div></div>
+<div id="sheet" aria-hidden="true"><div class="bk"></div><div id="pn" tabindex="-1"></div></div>
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <div id="toast"></div>
 
@@ -646,8 +660,9 @@ const paidV=()=>Q('input[name=pd]:checked').value==='1';
 const seg=t=>`<label>Rate</label><div class="pl">${S.set.plans.map((p,i)=>`<label><input type="radio" name="rt" value="${esc(p.id)}" ${(t?p.id===t:i===0)?'checked':''}><b>${esc(p.name)}</b><small>${fR(p.base)} + ${fR(p.pm)}/min</small></label>`).join('')}</div>`;
 const payf=t=>`${fld('f-fr','From (optional)','text','autocomplete="off" value="'+esc(t.from)+'"')}${fld('f-to','To (optional)','text','autocomplete="off" value="'+esc(t.to)+'"')}${fld('f-c','Customer (optional)','text','autocomplete="off" value="'+esc(t.cust)+'"')}<label>Payment</label><div class="seg"><label><input type="radio" name="pd" value="1" ${t.paid===false?'':'checked'}><b>Paid</b></label><label><input type="radio" name="pd" value="0" ${t.paid===false?'checked':''}><b>Unpaid</b></label></div>`;
 const fld=(id,l,t,x)=>`<label for="${id}">${l}</label><input id="${id}" type="${t||'text'}" ${x||''}>`;
-const openS=h=>{$('pn').innerHTML=h;$('sheet').classList.add('on')};
-const closeS=()=>{MODE='';$('sheet').classList.remove('on')};
+let sheetReturnFocus=null;
+const openS=h=>{sheetReturnFocus=document.activeElement;$('pn').innerHTML=h;$('sheet').classList.add('on');$('sheet').setAttribute('aria-hidden','false');$('pn').setAttribute('role','dialog');$('pn').setAttribute('aria-modal','true');const title=$('pn').querySelector('h2');if(title){title.id='sheet-title';title.tabIndex=-1;$('pn').setAttribute('aria-labelledby','sheet-title');title.focus()}else $('pn').focus()};
+const closeS=()=>{MODE='';$('sheet').classList.remove('on');$('sheet').setAttribute('aria-hidden','true');if(sheetReturnFocus&&sheetReturnFocus.isConnected)sheetReturnFocus.focus()};
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 const sStart=()=>{MODE='';openS(`<h2>Start a trip</h2>${fld('f-nm','Trip name (optional)','text','placeholder="e.g. Airport run" autocomplete="off"')}${seg()}${fld('f-s','Start time','time','value="'+nowT()+'"')}<button class="btn" data-now="f-s" style="margin-top:8px;width:100%">Set to now</button><button class="btn pri" data-act="go">Start trip</button>`)};
 const sManual=t=>{MODE='man';EID=t?t.id:null;t=t||{};const startDate=t.date||today(),endDate=t.next?dts(new Date(new Date(startDate+'T00:00:00').getTime()+864e5)):startDate;openS(`<h2>${EID?'Edit trip '+EID:'Add a past trip'}</h2>${fld('f-nm','Trip name','text','autocomplete="off" value="'+esc(t.name)+'"')}${seg(t.type)}<div class="r2"><div>${fld('f-d','Start date','date','value="'+startDate+'"')}</div><div>${fld('f-edate','End date','date','value="'+endDate+'"')}</div></div><div class="r2"><div>${fld('f-s','Start','time','value="'+(t.a||'')+'"')}</div><div>${fld('f-e','End','time','value="'+(t.b||'')+'"')}</div></div><div class="r2" style="margin-top:8px"><button class="btn" data-now="f-s">Start now</button><button class="btn" data-now="f-e">End now</button></div>${fld('f-x','Extra cost (MVR)','number','inputmode="decimal" min="0" value="'+(t.xc||'')+'"')}${fld('f-xd','Extra cost detail','text','value="'+esc(t.xd)+'"')}${payf(t)}<div class="bd" id="mp"></div><button class="btn pri" data-act="msave">${EID?'Save changes':'Save trip'}</button>`);mprev()};
@@ -945,6 +960,15 @@ const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=
   open(){live=true;sched();tick()},min(){live=false;sched()},
   rp(id){A.type=id;saveA();tick()},
   cancel(){const b=$('cx');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to discard trip';setTimeout(()=>{b.classList.remove('arm');b.textContent='Cancel trip'},3000)}else{b.classList.remove('arm');b.textContent='Cancel trip';A=null;saveA();live=false;vib();sched();toast('Trip cancelled')}}};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('sheet').classList.contains('on')){e.preventDefault();closeS();return}
+ if(e.key==='Tab'&&$('sheet').classList.contains('on')){
+  const a=[...$('pn').querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
+  if(!a.length){e.preventDefault();$('pn').focus();return}
+  if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a[a.length-1].focus()}
+  else if(!e.shiftKey&&document.activeElement===a[a.length-1]){e.preventDefault();a[0].focus()}
+ }
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,.bk');if(!b)return;const d=b.dataset;
   if(b.classList.contains('bk'))closeS();
