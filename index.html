@@ -256,10 +256,9 @@ input,select{accent-color:var(--ac)}
   #s-set>.card:nth-of-type(2){grid-column:1}
   #s-set>.card:nth-of-type(3){grid-column:2}
   #s-set>.card:nth-of-type(4){grid-column:1}
-  #s-set>.rw:nth-of-type(5),#s-set>#spl{grid-column:1}
-  #s-set>.rw:nth-of-type(6),#s-set>#sct,#s-set>#scl{grid-column:2}
-  #s-set>h3{grid-column:1/-1}
-  #s-set>h3+#s-set .card{grid-column:1/-1}
+  #s-set>#set-rate-head,#s-set>#spl{grid-column:1}
+  #s-set>#set-cost-head,#s-set>#sct,#s-set>#scl{grid-column:2}
+  #s-set>#set-backup-head,#s-set>#set-backup-card{grid-column:1/-1}
   #s-set>.card{min-width:0;margin-bottom:14px}
   #s-set>#spl,#s-set>#scl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
   #s-set>#spl .card,#s-set>#scl .card{height:100%;margin:0;min-width:0}
@@ -353,10 +352,10 @@ input,select{accent-color:var(--ac)}
 <div class="card"><div id="veh"></div><div class="ar"><button class="del e" data-act="veh">Edit vehicle profile</button></div></div>
 <div class="card rw" style="align-items:center"><div><span class="mu">Your name</span><br><b id="sn">–</b></div><button class="btn" data-act="name">Edit</button></div>
 <div class="card"><b>Appearance</b><div class="srch" id="thm" style="margin:10px 0 0"><button class="chipb" data-act="th" data-id="auto">Auto</button><button class="chipb" data-act="th" data-id="light">Light</button><button class="chipb" data-act="th" data-id="dark">Dark</button></div></div>
-<div class="rw" style="margin:6px 0 8px"><h3>Rate plans</h3><button class="lnk" data-act="padd">+ Add plan</button></div><div id="spl"></div>
-<div class="rw" style="margin:6px 0 4px"><h3>Monthly costs</h3><button class="lnk" data-act="cadd">+ Add cost</button></div><p class="mu" id="sct" style="margin:0 0 8px"></p><div id="scl"></div>
-<h3 style="margin:10px 0 8px">Backup and sync</h3>
-<div class="card"><div class="r2"><button class="btn" data-act="bk">Export backup</button><button class="btn" data-act="imp">Import backup</button></div>
+<div class="rw" id="set-rate-head" style="margin:6px 0 8px"><h3>Rate plans</h3><button class="lnk" data-act="padd">+ Add plan</button></div><div id="spl"></div>
+<div class="rw" id="set-cost-head" style="margin:6px 0 4px"><h3>Monthly costs</h3><button class="lnk" data-act="cadd">+ Add cost</button></div><p class="mu" id="sct" style="margin:0 0 8px"></p><div id="scl"></div>
+<h3 id="set-backup-head" style="margin:10px 0 8px">Backup and sync</h3>
+<div class="card" id="set-backup-card"><div class="r2"><button class="btn" data-act="bk">Export backup</button><button class="btn" data-act="imp">Import backup</button></div>
 <div class="rw" style="align-items:center;margin-top:14px"><div><b>Backup reminders</b><div class="mu">A gentle reminder every 30 days.</div></div><button class="chipb" id="bktoggle" data-act="backupToggle">Off</button></div>
 <div class="mu" id="sst" style="margin-top:12px"></div></div>
 </section>
