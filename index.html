@@ -369,6 +369,92 @@ input,select{accent-color:var(--ac)}
  #live .end{grid-column:1/-1;grid-row:5;min-height:62px;margin-top:28px}
  #live .rw{grid-column:1/-1;grid-row:6}
 }
+
+/* Trips desktop: use a true desktop toolbar and structured record cards. */
+@media(min-width:900px){
+  #s-trips.scr.on{
+    display:grid;
+    grid-template-columns:minmax(220px,.72fr) minmax(300px,1.35fr) auto;
+    grid-template-rows:auto auto auto auto 1fr;
+    column-gap:18px;
+    row-gap:14px;
+    align-items:center;
+  }
+  #s-trips>.top{grid-column:1/-1;align-items:center;margin-bottom:4px}
+  #s-trips>.top h1{font-size:32px}
+  #s-trips>.top [data-act="manual"]{padding:12px 18px;border:1px solid var(--ac);border-radius:12px;background:var(--soft);text-decoration:none}
+  #s-trips>.mn{
+    grid-column:1;
+    grid-row:2;
+    margin:0;
+    display:grid;
+    grid-template-columns:48px minmax(0,1fr) 48px;
+    align-items:center;
+    gap:10px;
+    padding:8px;
+    background:var(--card);
+    border:1px solid var(--bd);
+    border-radius:14px;
+    box-shadow:var(--sh);
+  }
+  #s-trips>.mn b{text-align:center;font-size:16px;white-space:nowrap}
+  #s-trips>.mn button{width:44px;height:42px;background:var(--bg);font-size:25px}
+  #s-trips>.srch{grid-column:2;grid-row:2;margin:0;min-width:0}
+  #s-trips>.srch input{min-height:58px;padding:0 18px;font-size:15px;background:var(--card)}
+  #s-trips>.ar{
+    grid-column:3;grid-row:2;
+    display:flex;flex-wrap:nowrap;gap:6px;
+    margin:0!important;padding:5px;
+    border:1px solid var(--bd);border-radius:14px;background:var(--card);
+  }
+  #s-trips>.ar .chipb{min-height:44px;padding:0 15px;white-space:nowrap}
+  #s-trips>#ts{
+    grid-column:1/-1;grid-row:3;
+    margin:0;padding:13px 16px;
+    border:1px solid var(--bd);border-radius:12px;
+    background:var(--soft);font-size:13px;font-weight:650;
+  }
+  #s-trips>#tl{
+    grid-column:1/-1;grid-row:4;
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;align-items:stretch;
+  }
+  #s-trips>#tl .tcard{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto auto 1fr;
+    column-gap:18px;row-gap:9px;
+    align-content:start;align-items:center;
+    min-height:190px;height:100%;
+    padding:22px;margin:0;
+    border-radius:18px;
+  }
+  #s-trips>#tl .tcard>.rw{grid-column:1/-1;align-items:center;gap:20px;margin-bottom:3px}
+  #s-trips>#tl .tcard>.rw .trip-name{font-size:19px;line-height:1.3;min-width:0}
+  #s-trips>#tl .tcard>.rw>b:last-child{font-size:23px;color:var(--ac);white-space:nowrap}
+  #s-trips>#tl .tcard>.trip-meta{grid-column:1/-1;font-size:13px;line-height:1.6;margin:0;padding-bottom:10px;border-bottom:1px solid var(--bd)}
+  #s-trips>#tl .tcard>.mu:not(.trip-meta){grid-column:1;min-width:0;font-size:13px;line-height:1.5}
+  #s-trips>#tl .tcard>.ar{
+    grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;
+    gap:8px;margin:8px 0 0!important;padding-top:12px;
+    border-top:1px solid var(--bd);
+  }
+  #s-trips>#tl .tcard>.ar button{min-height:40px;padding:8px 15px;font-size:13px;border-radius:10px}
+  #s-trips>#tl .tcard>.ar .bdg{margin-right:auto}
+  #s-trips>#tl .empty{grid-column:1/-1;padding:56px 24px;background:var(--card);border:1px dashed var(--bd);border-radius:18px}
+}
+@media(min-width:1400px){
+  #s-trips.scr.on{column-gap:22px;row-gap:16px}
+  #s-trips>#tl{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  #s-trips>#tl .tcard{min-height:205px;padding:22px}
+}
+@media(min-width:900px) and (max-width:1120px){
+  #s-trips.scr.on{grid-template-columns:minmax(190px,.72fr) minmax(220px,1fr); }
+  #s-trips>.ar{grid-column:1/-1;grid-row:3;justify-content:flex-start}
+  #s-trips>#ts{grid-row:4}
+  #s-trips>#tl{grid-row:5}
+}
+
 </style>
 </head>
 <body>
@@ -895,7 +981,7 @@ const inM=x=>x.date.slice(0,7)===mon;
 const hit=t=>[t.name,t.id,t.cust,t.xd,t.date,t.pn].join(' ').toLowerCase().includes(Qs);
 const v=x=>ready?x:'–';
 const mini=t=>`<div class="card"><div class="rw"><b class="trip-name">${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu trip-meta">${esc(t.date)} · ${esc(t.a)}–${esc(t.b)} · ${t.dur} min${t.paid===false?' · Unpaid':''}</div></div>`;
-const tcard=t=>`<div class="card"><div class="rw"><b class="trip-name">${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu trip-meta">${esc(t.id)} · ${esc(t.date)} · ${esc(t.a)}–${esc(t.b)}${t.next?' (+1d)':''} · ${t.dur} min · ${esc(pName(t))}</div>${t.cust?`<div class="mu">Customer: ${esc(t.cust)}</div>`:''}${t.xc?`<div class="mu">Extra ${money(t.xc)}${t.xd?' · '+esc(t.xd):''}</div>`:''}<div class="ar">${t.paid===false?`<span class="bdg">Unpaid</span><button class="del e" data-act="paid" data-id="${esc(t.id)}">Mark paid</button>`:''}<button class="del e" data-act="edit" data-id="${esc(t.id)}">Edit</button><button class="del e" data-act="bill" data-id="${esc(t.id)}">Bill</button><button class="del" data-k="trips" data-id="${esc(t.id)}">Delete</button></div></div>`;
+const tcard=t=>`<div class="card tcard"><div class="rw"><b class="trip-name">${esc(t.name||'Trip '+t.id)}</b><b>${money(t.total)}</b></div><div class="mu trip-meta">${esc(t.id)} · ${esc(t.date)} · ${esc(t.a)}–${esc(t.b)}${t.next?' (+1d)':''} · ${t.dur} min · ${esc(pName(t))}</div>${t.cust?`<div class="mu">Customer: ${esc(t.cust)}</div>`:''}${t.xc?`<div class="mu">Extra ${money(t.xc)}${t.xd?' · '+esc(t.xd):''}</div>`:''}<div class="ar">${t.paid===false?`<span class="bdg">Unpaid</span><button class="del e" data-act="paid" data-id="${esc(t.id)}">Mark paid</button>`:''}<button class="del e" data-act="edit" data-id="${esc(t.id)}">Edit</button><button class="del e" data-act="bill" data-id="${esc(t.id)}">Bill</button><button class="del" data-k="trips" data-id="${esc(t.id)}">Delete</button></div></div>`;
 const bts=(a,k,id,del)=>`<div class="ar"><button class="del e" data-act="${a}" data-id="${esc(id)}">Edit</button>${del?`<button class="del" data-k="${k}" data-id="${esc(id)}">Delete</button>`:''}</div>`;
 function paint(){
   raf=0;
