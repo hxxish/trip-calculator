@@ -244,7 +244,9 @@ input,select{accent-color:var(--ac)}
   #s-queue>.top{grid-column:1/-1}
   #s-queue>.card:first-of-type{grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,.9fr) minmax(220px,1fr) minmax(220px,1fr);gap:14px;align-items:start}
   #s-queue>.card:first-of-type .qhead{grid-column:1/-1}
-  #s-queue>.card:first-of-type>div[style*="margin-top:14px"]{margin-top:0!important}
+  #s-queue>.card:first-of-type .r2,#s-queue>.card:first-of-type .ar{grid-column:1}
+  #s-queue>.card:first-of-type #qpersonal{grid-column:2;grid-row:2/span 2;align-self:stretch}
+  #s-queue>.card:first-of-type>div[style*="margin-top:14px"]{grid-column:3;grid-row:2/span 2;margin-top:0!important}
   #s-queue>.card:nth-of-type(2){display:none}
   #s-queue .qdesktop{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
   #s-queue .qdesk-list{min-width:0;margin:0;padding:18px}
