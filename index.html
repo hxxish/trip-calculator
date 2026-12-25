@@ -201,6 +201,7 @@ input,select{accent-color:var(--ac)}
 @media(prefers-reduced-motion:reduce){.scr.on{animation:none}}
 
 /* Desktop layout — mobile remains unchanged */
+.qdesktop{display:none}
 @media (min-width: 900px){
   body{overflow-x:hidden}
   .w{width:min(100% - 300px,1500px);max-width:1500px;margin:0 40px 0 260px;padding:34px 0 48px}
@@ -228,7 +229,29 @@ input,select{accent-color:var(--ac)}
   #s-queue>.card{min-width:0}
   #s-money.scr.on{max-width:1200px}
   #s-money #ms{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #s-set.scr.on{max-width:1100px}
+  #s-set.scr.on{max-width:none}
+  /* Let every tab use the available desktop canvas. */
+  #s-trips.scr.on,#s-money.scr.on{max-width:none}
+  #s-trips #tl,#s-money #xl{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #s-trips #tl .card,#s-money #xl .card{height:100%;padding:20px}
+  #s-money #ms{gap:14px}
+  #s-set.scr.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;align-items:start}
+  #s-set>h1{grid-column:1/-1}
+  #s-set>#acc,#s-set>#veh,#s-set>.card:nth-of-type(3),#s-set>.card:nth-of-type(4){min-width:0}
+  #s-set>.rw,#s-set>h3,#s-set>#spl,#s-set>#scl{grid-column:1/-1}
+  #s-set>.card{margin-bottom:14px}
+  #s-queue.scr.on{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+  #s-queue>.top{grid-column:1/-1}
+  #s-queue>.card:nth-child(2){grid-column:1/-1;display:grid;grid-template-columns:minmax(220px,.9fr) minmax(220px,1fr) minmax(220px,1fr);gap:14px;align-items:start}
+  #s-queue>.card:nth-child(2) .qhead{grid-column:1/-1}
+  #s-queue>.card:nth-child(2) .r2,#s-queue>.card:nth-child(2) .ar{grid-column:1}
+  #s-queue>.card:nth-child(2) #qpersonal{grid-column:2;grid-row:2/span 2;align-self:stretch}
+  #s-queue>.card:nth-child(2)>div[style*="margin-top:14px"]{grid-column:3;grid-row:2/span 2;margin-top:0!important}
+  #s-queue>.card:nth-child(3){display:none}
+  #s-queue .qdesktop{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+  #s-queue .qdesk-list{min-width:0;margin:0;padding:18px}
+  #s-queue .qdesk-list .qlist{max-height:none}
+  #s-queue .qdesk-list .qrow{min-height:54px}
   #pn{max-width:680px;border-radius:24px 24px 0 0}
 }
 @media (min-width:1400px){
@@ -284,6 +307,10 @@ input,select{accent-color:var(--ac)}
   <div class="mu" id="qupdated" style="margin-top:4px">Waiting for first update</div>
   <div class="qtabs"><button class="chipb on" data-act="qtab" data-id="Lorry">Lorries</button><button class="chipb" data-act="qtab" data-id="Pickup">Pickups</button></div>
   <div id="qcount" class="mu"></div><div id="qitems" class="qlist"><div class="qempty">Loading queue…</div></div>
+</div>
+<div class="qdesktop">
+  <div class="card qdesk-list"><div class="rw" style="align-items:center"><h2>Lorries</h2><span class="mu" id="qcountL">Loading…</span></div><div id="qitemsL" class="qlist"><div class="qempty">Loading queue…</div></div></div>
+  <div class="card qdesk-list"><div class="rw" style="align-items:center"><h2>Pickups</h2><span class="mu" id="qcountP">Loading…</span></div><div id="qitemsP" class="qlist"><div class="qempty">Loading queue…</div></div></div>
 </div>
 
 </section>
@@ -690,12 +717,19 @@ function qrender(){
   const home=$('qhome');if(home){home.hidden=!QVEH.code;const hd=$('qhomedetail');if(hd){if(called)hd.innerHTML='<div class="qhome-state called"><span class="qhome-label">CALLED'+(qcalledAgo(qcalledEntry())?' · '+esc(qcalledAgo(qcalledEntry()))+' ago':'')+'</span><span class="qhome-note">Proceed when directed</span></div>';else if(idx>=0)hd.innerHTML='<div class="qhome-state"><strong>#'+(idx+1)+'</strong><span class="qhome-badge">In queue</span></div>';else if(QD)hd.innerHTML='<div class="qhome-note">Not currently in the queue</div>';else hd.innerHTML='<div class="qhome-note">Waiting for queue data…</div>';}const hs=$('qhomestatus');if(hs)hs.textContent=QVEH.type+' · '+QVEH.code;}
   const hist=$('qhistory');if(hist){hist.innerHTML=QHISTORY.length?QHISTORY.slice(0,30).map(h=>'<div class="qhist"><span><b>'+esc(h.label)+'</b></span><time>'+esc(new Date(h.at).toLocaleString())+'</time></div>').join(''):'<div class="mu">No queue changes recorded yet.</div>'}
   document.querySelector('[data-act="qalerts"]')?.classList.toggle('on',QALERT);document.querySelector('[data-act="qposalerts"]')?.classList.toggle('on',QPOSALERT);
-  const rows=qrows(QTYPE);setT($('qcount'),rows.length+' '+(QTYPE==='Lorry'?'lorries':'pickups')+' in queue');
-  setH($('qitems'),rows.length?rows.map((x,i)=>{
-    const mine=QVEH.code&&QVEH.type===QTYPE&&qnorm(x.short_code)===qnorm(QVEH.code);
-    const features=Array.isArray(x.features)?x.features.join(', '):'';
-    return '<div class="qrow'+(mine?' mine':'')+'"><div class="qnum">'+(Number.isFinite(+x.idx)?(+x.idx+1):(i+1))+'</div><div><div class="qplate">'+esc(x.short_code||'—')+(mine?' · YOU':'')+'</div><div class="qmeta">'+esc(x.vehicle_type||QTYPE)+(features?' · '+esc(features):'')+'</div></div><div class="qslot">'+(x.slot_number==null?'Slot —':'Slot '+esc(x.slot_number))+'</div></div>';
-  }).join(''):'<div class="qempty">No vehicles in this queue right now.</div>');
+  const renderRows=type=>{
+    const rows=qrows(type);
+    const html=rows.length?rows.map((x,i)=>{
+      const mine=QVEH.code&&QVEH.type===type&&qnorm(x.short_code)===qnorm(QVEH.code);
+      const features=Array.isArray(x.features)?x.features.join(', '):'';
+      return '<div class="qrow'+(mine?' mine':'')+'"><div class="qnum">'+(Number.isFinite(+x.idx)?(+x.idx+1):(i+1))+'</div><div><div class="qplate">'+esc(x.short_code||'—')+(mine?' · YOU':'')+'</div><div class="qmeta">'+esc(x.vehicle_type||type)+(features?' · '+esc(features):'')+'</div></div><div class="qslot">'+(x.slot_number==null?'Slot —':'Slot '+esc(x.slot_number))+'</div></div>';
+    }).join(''):'<div class="qempty">No vehicles in this queue right now.</div>';
+    return {rows,html};
+  };
+  const active=renderRows(QTYPE);setT($('qcount'),active.rows.length+' '+(QTYPE==='Lorry'?'lorries':'pickups')+' in queue');setH($('qitems'),active.html);
+  const lorries=renderRows('Lorry'),pickups=renderRows('Pickup');
+  setT($('qcountL'),lorries.rows.length+' in queue');setH($('qitemsL'),lorries.html);
+  setT($('qcountP'),pickups.rows.length+' in queue');setH($('qitemsP'),pickups.html);
   $('qstatus').textContent=QSTATUS;
   $('qupdated').textContent=QUPDATED?'Last updated '+QUPDATED.toLocaleTimeString()+(QERROR?' · '+QERROR:''):'Waiting for first update';
   document.querySelectorAll('[data-act="qtab"]').forEach(b=>b.classList.toggle('on',b.dataset.id===QTYPE));
