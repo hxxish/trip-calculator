@@ -256,7 +256,7 @@ input,select{accent-color:var(--ac)}
 
 <section class="scr" id="s-money"><h1>Money</h1>
 <div class="mn"><button data-m="-1" aria-label="Previous month">‹</button><b id="ml2"></b><button data-m="1" aria-label="Next month">›</button></div>
-<div class="g2" id="ms"></div><div class="mu" id="mcompare" style="margin:-2px 0 14px"></div><button class="btn" data-act="monthlyReport" style="width:100%;margin-bottom:16px">Export monthly report (PDF)</button>
+<div class="g2" id="ms"></div><div class="mu" id="mfinance-note" style="margin:-2px 0 10px">Earned is the value of completed trips. Collected includes paid trips only. Outstanding is unpaid trip value for this month.</div><div class="mu" id="mcompare" style="margin:0 0 14px"></div><button class="btn" data-act="monthlyReport" style="width:100%;margin-bottom:16px">Export monthly report (PDF)</button>
 <div class="rw" style="margin:6px 0 8px"><h3>Expenses</h3><button class="lnk" data-act="exp">+ Add expense</button></div>
 <div id="xl"></div></section>
 
@@ -545,11 +545,12 @@ function pdfFrom(c){
   return new Blob(parts,{type:'application/pdf'});
 }
 function monthlyReport(){
-  const trips=S.trips.filter(inM).sort(cmp),expenses=S.exp.filter(inM),income=trips.reduce((a,t)=>a+t.total,0),cost=expenses.reduce((a,x)=>a+x.amt,0),profit=income-cost,minutes=trips.reduce((a,t)=>a+t.dur,0),unpaid=trips.filter(t=>t.paid===false).reduce((a,t)=>a+t.total,0);
+  const trips=S.trips.filter(inM).sort(cmp),expenses=S.exp.filter(inM),income=trips.reduce((a,t)=>a+t.total,0),collected=trips.filter(t=>t.paid!==false).reduce((a,t)=>a+t.total,0),unpaid=trips.filter(t=>t.paid===false).reduce((a,t)=>a+t.total,0),cost=expenses.reduce((a,x)=>a+x.amt,0),profit=income-cost,cash=collected-cost,minutes=trips.reduce((a,t)=>a+t.dur,0);
   const W=900,H=Math.max(1120,760+trips.length*46+expenses.length*38),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--bg').trim(),card=cs.getPropertyValue('--card').trim(),tx=cs.getPropertyValue('--tx').trim(),mu=cs.getPropertyValue('--mu').trim(),ac=cs.getPropertyValue('--ac').trim(),bd=cs.getPropertyValue('--bd').trim();
   x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,190);x.fillStyle='#ffffff';x.font='700 28px sans-serif';x.fillText('TRIP CALCULATOR',56,62);x.font='700 46px sans-serif';x.fillText(new Date(+mon.slice(0,4),+mon.slice(5)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'}),56,125);x.font='20px sans-serif';x.fillText('Monthly earnings report',56,160);
   const box=(xx,yy,w,h,label,value)=>{x.fillStyle=card;x.fillRect(xx,yy,w,h);x.strokeStyle=bd;x.strokeRect(xx,yy,w,h);x.fillStyle=mu;x.font='18px sans-serif';x.fillText(label,xx+20,yy+34);x.fillStyle=tx;x.font='700 28px sans-serif';x.fillText(value,xx+20,yy+76)};
-  box(56,220,250,112,'Income',money(income));box(325,220,250,112,'Expenses',money(cost));box(594,220,250,112,'Profit',money(profit));box(56,350,250,112,'Trips',String(trips.length));box(325,350,250,112,'Trip time',Math.floor(minutes/60)+'h '+(minutes%60)+'m');box(594,350,250,112,'Unpaid',money(unpaid));
+  box(56,220,250,112,'Earned',money(income));box(325,220,250,112,'Collected',money(collected));box(594,220,250,112,'Outstanding',money(unpaid));box(56,350,250,112,'Expenses',money(cost));box(325,350,250,112,'Operating profit',money(profit));box(594,350,250,112,'Cash position',money(cash));
+  x.fillStyle=mu;x.font='17px sans-serif';x.fillText('Trips: '+trips.length+'  ·  Trip time: '+Math.floor(minutes/60)+'h '+(minutes%60)+'m',56,492);
   let y=520;x.fillStyle=tx;x.font='700 24px sans-serif';x.fillText('Trip records',56,y);y+=24;x.strokeStyle=bd;x.beginPath();x.moveTo(56,y);x.lineTo(844,y);x.stroke();y+=30;
   x.font='17px sans-serif';for(const t of trips){x.fillStyle=tx;x.fillText((t.date+'  '+t.a+'–'+t.b+'  '+(t.name||'Trip')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(t.total)+(t.paid===false?' · UNPAID':''),844,y);x.textAlign='left';y+=46}
   if(!trips.length){x.fillStyle=mu;x.fillText('No trips recorded this month.',56,y);y+=40}
@@ -733,15 +734,15 @@ function paint(){
   setH($('recent'),!ready?'<div class="empty">Loading…</div>':all.length?all.slice(0,3).map(mini).join(''):'<div class="empty">No trips yet. Tap Start trip to begin.</div>');
   const ml=new Date(+mon.slice(0,4),+mon.slice(5)-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'});
   setT($('ml1'),ml);setT($('ml2'),ml);
-  const mt=S.trips.filter(inM),es=S.exp.filter(inM).sort((a,b)=>b.date.localeCompare(a.date)),m=agg(mt),ex=es.reduce((s,x)=>s+x.amt,0);
+  const mt=S.trips.filter(inM),es=S.exp.filter(inM).sort((a,b)=>b.date.localeCompare(a.date)),m=agg(mt),ex=es.reduce((s,x)=>s+x.amt,0),collected=mt.filter(t=>t.paid!==false).reduce((s,t)=>s+t.total,0),outstanding=mt.filter(t=>t.paid===false).reduce((s,t)=>s+t.total,0);
   const list=S.trips.filter(t=>(Qs?hit(t):inM(t))&&(payFilter==='all'||(payFilter==='unpaid'?t.paid===false:t.paid!==false))).sort(cmp);
   ['all','paid','unpaid'].forEach(k=>{const e=$('f'+(k==='all'?'all':k));if(e)e.classList.toggle('on',payFilter===k)});
   setT($('ts'),Qs?list.length+' matching trips':`${m.n} trips · ${m.min.toLocaleString('en-US')} min · ${money(m.inc)}`);
   setH($('tl'),!ready?'<div class="empty">Loading…</div>':list.length?list.map(tcard).join(''):'<div class="empty">No trips found.</div>');
   const T=(l,b,x)=>`<div class="tile"${x?' style="grid-column:1/-1"':''}><span>${l}</span><b${x?' style="font-size:28px;color:var(--ac)"':''}>${b}</b></div>`;
-  setH($('ms'),T('Monthly profit',money(m.inc-ex),1)+T('Trips',m.n)+T('Trip minutes',m.min.toLocaleString('en-US'))+T('Income',money(m.inc))+T('Expenses',money(ex))+T('Extra costs (in income)',money(m.xc),1)+T('Unpaid, all trips',money(ow),1));
+  setH($('ms'),T('Earned',money(m.inc))+T('Collected',money(collected))+T('Outstanding',money(outstanding))+T('Expenses',money(ex))+T('Operating profit',money(m.inc-ex),1)+T('Cash position',money(collected-ex),1));
   const prevDate=new Date(+mon.slice(0,4),+mon.slice(5)-2,1),prevKey=dts(prevDate).slice(0,7),prevTrips=S.trips.filter(t=>t.date.slice(0,7)===prevKey),prevExpenses=S.exp.filter(x=>x.date.slice(0,7)===prevKey).reduce((a,x)=>a+x.amt,0),prevProfit=prevTrips.reduce((a,x)=>a+x.total,0)-prevExpenses,profit=m.inc-ex;
-  const delta=profit-prevProfit;$('mcompare').textContent=prevTrips.length||prevExpenses?'Compared with '+prevDate.toLocaleDateString('en-US',{month:'long'})+': '+(delta>=0?'up ':'down ')+money(Math.abs(delta))+' in profit.':'No previous-month data to compare yet.';
+  const delta=profit-prevProfit;$('mcompare').textContent=prevTrips.length||prevExpenses?'Operating profit compared with '+prevDate.toLocaleDateString('en-US',{month:'long'})+': '+(delta>=0?'up ':'down ')+money(Math.abs(delta))+'.':'No previous-month data to compare yet.';
   setH($('xl'),es.length?es.map(x=>`<div class="card"><div class="rw"><b>${esc(x.label||'Expense')}</b><b>${money(x.amt)}</b></div><div class="mu">${esc(x.date)}</div><div class="ar"><button class="del e" data-act="eedit" data-id="${esc(x.id)}">Edit</button><button class="del" data-k="exp" data-id="${esc(x.id)}">Delete</button></div></div>`).join(''):'<div class="empty">No expenses this month.</div>');
   setT($('sn'),S.set.name||'Not set');
   setH($('spl'),S.set.plans.map(p=>`<div class="card"><div class="rw"><b>${esc(p.name)}</b><span class="mu">${esc(p.veh)}</span></div><div class="mu">${fR(p.base)} first hour · ${fR(p.pm)}/min${p.night?` · night ${fR(p.nb)} + ${fR(p.npm)}/min`:''}</div>${bts('pedit','plans',p.id,p.id!=='st')}</div>`).join(''));
