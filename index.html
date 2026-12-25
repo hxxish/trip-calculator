@@ -355,19 +355,45 @@ input,select{accent-color:var(--ac)}
   #s-set>#spl,#s-set>#scl{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 }
 
+/* Active trip desktop: purpose-built two-column workspace, mobile remains stacked. */
 @media(min-width:900px){
- #live{padding:34px 48px;overflow:auto}
- #live .lw{max-width:1040px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);grid-template-rows:auto auto auto 1fr auto auto;column-gap:42px;align-content:center}
- #live .lt,#live #lnm,#live .lf,#live .lsub{grid-column:1}
- #live .lt{align-self:end}
- #live .lf{font-size:clamp(64px,7vw,104px);margin:24px 0 10px}
- #live .lsub{font-size:42px}
- #live #lrs,#live #lb,#live .glass{grid-column:2}
- #live #lrs{grid-row:1;align-self:end}
- #live #lb{grid-row:2/span 2}
- #live .glass{margin-top:16px}
- #live .end{grid-column:1/-1;grid-row:5;min-height:62px;margin-top:28px}
- #live .rw{grid-column:1/-1;grid-row:6}
+ #live{padding:clamp(28px,4vh,52px) clamp(36px,6vw,96px);overflow:auto;align-items:center}
+ #live .lw{
+   width:min(100%,1240px);max-width:1240px;flex:none;
+   display:grid;grid-template-columns:minmax(0,1.08fr) minmax(380px,.92fr);
+   grid-template-rows:auto auto auto auto 1fr auto;
+   column-gap:clamp(36px,5vw,76px);row-gap:0;
+   align-content:center;align-items:start;
+   padding:clamp(28px,4vw,56px);
+   border:1px solid color-mix(in srgb,var(--acx) 20%,transparent);
+   border-radius:28px;
+   background:color-mix(in srgb,var(--acx) 7%,transparent);
+   box-shadow:0 24px 70px #0002;
+ }
+ #live .lt{grid-column:1/-1;grid-row:1;align-self:center;padding-bottom:24px;border-bottom:1px solid color-mix(in srgb,var(--acx) 18%,transparent);font-size:15px}
+ #live #lnm{grid-column:1;grid-row:2;margin-top:30px;min-width:0}
+ #live .live-trip-name{font-size:clamp(30px,3vw,42px);margin:0;line-height:1.12}
+ #live .live-start-time{font-size:15px;margin-top:10px}
+ #live .lf{grid-column:1;grid-row:3;font-size:clamp(72px,7vw,112px);line-height:1;letter-spacing:-.055em;margin:34px 0 12px;white-space:nowrap}
+ #live .lsub{grid-column:1;grid-row:4;font-size:clamp(36px,3.5vw,48px);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+ #live #lrs{grid-column:2;grid-row:2;margin:30px 0 18px;display:flex;gap:10px}
+ #live #lrs button{flex:1;min-height:48px;padding:12px 16px;border:1px solid color-mix(in srgb,var(--acx) 22%,transparent);border-radius:12px;background:color-mix(in srgb,var(--acx) 10%,transparent);color:var(--acx);font-size:14px;font-weight:750}
+ #live #lrs button.on{background:var(--acx);color:var(--ac);border-color:var(--acx)}
+ #live .glass{grid-column:2;margin:0 0 14px;padding:22px;border:1px solid color-mix(in srgb,var(--acx) 18%,transparent);border-radius:18px;background:color-mix(in srgb,var(--acx) 10%,transparent);min-width:0}
+ #live .glass:nth-of-type(6){grid-row:3/span 2;align-self:stretch}
+ #live .glass:nth-of-type(6) .bd{font-size:15px;line-height:1.8}
+ #live .glass:nth-of-type(7){grid-row:5;align-self:end}
+ #live .glass:nth-of-type(2)>b{display:block;font-size:15px;margin-bottom:6px}
+ #live .glass input{min-height:48px;padding:12px 14px;font-size:15px;border:1px solid color-mix(in srgb,var(--acx) 20%,transparent);border-radius:11px}
+ #live .end{grid-column:1/-1;grid-row:6;width:100%;min-height:64px;margin:30px 0 0;padding:18px 24px;border-radius:15px;font-size:18px}
+ #live .rw{grid-column:1/-1;grid-row:7;margin-top:14px!important;justify-content:space-between}
+ #live .rw .lnk{padding:10px 0;font-size:14px}
+}
+@media(min-width:900px) and (max-width:1100px){
+ #live{padding:24px}
+ #live .lw{column-gap:28px;padding:28px}
+ #live .lf{font-size:68px}
+ #live .glass{padding:18px}
 }
 
 /* Trips desktop: use a true desktop toolbar and structured record cards. */
