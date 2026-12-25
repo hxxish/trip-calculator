@@ -284,6 +284,77 @@ input,select{accent-color:var(--ac)}
   #nav{width:240px;padding-left:18px;padding-right:18px}
   #s-home.scr.on,#s-trips.scr.on,#s-money.scr.on,#s-set.scr.on{column-gap:22px}
 }
+
+/* Settings desktop layout: consistent grouped rows and evenly sized cards. */
+@media(min-width:900px){
+  #s-set.scr.on{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    column-gap:18px;
+    row-gap:14px;
+    align-items:stretch;
+    max-width:none;
+  }
+  #s-set>h1{grid-column:1/-1;margin:0 0 4px}
+  #s-set>#acc{display:none}
+  #s-set>#set-vehicle,
+  #s-set>#set-name,
+  #s-set>#set-appearance{
+    grid-column:span 4;
+    min-width:0;
+    min-height:112px;
+    height:100%;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:20px;
+  }
+  #s-set>#set-name{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+  #s-set>#set-appearance .srch{display:flex;flex-wrap:wrap;gap:8px}
+  #s-set>#set-rate-head,
+  #s-set>#spl,
+  #s-set>#set-cost-head,
+  #s-set>#sct,
+  #s-set>#scl,
+  #s-set>#set-backup-head,
+  #s-set>#set-backup-card{grid-column:1/-1;min-width:0}
+  #s-set>#set-rate-head,
+  #s-set>#set-cost-head{margin:12px 0 0!important;align-items:center}
+  #s-set>#spl,
+  #s-set>#scl{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:14px;
+    align-items:stretch;
+  }
+  #s-set>#spl .card,
+  #s-set>#scl .card{
+    min-width:0;
+    height:100%;
+    margin:0;
+    padding:18px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    gap:12px;
+  }
+  #s-set>#sct{
+    margin:0!important;
+    padding:12px 16px;
+    border-radius:12px;
+    background:var(--soft);
+  }
+  #s-set>#set-backup-head{margin:14px 0 0!important}
+  #s-set>#set-backup-card{margin:0;padding:20px}
+  #s-set>#set-backup-card .r2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #s-set>#set-backup-card .r2 .btn{width:100%;min-height:48px}
+}
+@media(min-width:1400px){
+  #s-set.scr.on{column-gap:22px;row-gap:16px}
+  #s-set>#spl,#s-set>#scl{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+}
+
 </style>
 </head>
 <body>
@@ -351,9 +422,9 @@ input,select{accent-color:var(--ac)}
 
 <section class="scr" id="s-set"><h1>Settings</h1>
 <div class="card" id="acc" style="margin-top:12px"></div>
-<div class="card"><div id="veh"></div><div class="ar"><button class="del e" data-act="veh">Edit vehicle profile</button></div></div>
-<div class="card rw" style="align-items:center"><div><span class="mu">Your name</span><br><b id="sn">–</b></div><button class="btn" data-act="name">Edit</button></div>
-<div class="card"><b>Appearance</b><div class="srch" id="thm" style="margin:10px 0 0"><button class="chipb" data-act="th" data-id="auto">Auto</button><button class="chipb" data-act="th" data-id="light">Light</button><button class="chipb" data-act="th" data-id="dark">Dark</button></div></div>
+<div class="card" id="set-vehicle"><div id="veh"></div><div class="ar"><button class="del e" data-act="veh">Edit vehicle profile</button></div></div>
+<div class="card rw" id="set-name" style="align-items:center"><div><span class="mu">Your name</span><br><b id="sn">–</b></div><button class="btn" data-act="name">Edit</button></div>
+<div class="card" id="set-appearance"><b>Appearance</b><div class="srch" id="thm" style="margin:10px 0 0"><button class="chipb" data-act="th" data-id="auto">Auto</button><button class="chipb" data-act="th" data-id="light">Light</button><button class="chipb" data-act="th" data-id="dark">Dark</button></div></div>
 <div class="rw" id="set-rate-head" style="margin:6px 0 8px"><h3>Rate plans</h3><button class="lnk" data-act="padd">+ Add plan</button></div><div id="spl"></div>
 <div class="rw" id="set-cost-head" style="margin:6px 0 4px"><h3>Monthly costs</h3><button class="lnk" data-act="cadd">+ Add cost</button></div><p class="mu" id="sct" style="margin:0 0 8px"></p><div id="scl"></div>
 <h3 id="set-backup-head" style="margin:10px 0 8px">Backup and sync</h3>
