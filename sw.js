@@ -1,4 +1,4 @@
-const C='trips-v22';
+const C='trips-v23';
 const F=['./','./index.html','./auth.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const ROOT=new URL('./',self.registration.scope).pathname;
 const ASSETS=new Set(F.map(path=>new URL(path,self.registration.scope).pathname));
@@ -10,7 +10,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil(
     caches.keys()
-      .then(keys=>Promise.all(keys.filter(key=>/^trips-v\\d+$/.test(key)&&key!==C).map(key=>caches.delete(key))))
+      .then(keys=>Promise.all(keys.filter(key=>/^trips-v\d+$/.test(key)&&key!==C).map(key=>caches.delete(key))))
       .then(()=>self.clients.claim())
   );
 });
