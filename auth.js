@@ -28,6 +28,7 @@
   document.body.classList.add('auth-mode');
   if ($('lock')) $('lock').classList.remove('on');
 
+  const hideBoot = () => { const boot=$('boot-screen'); if(boot)boot.classList.add('off'); };
   const escA = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const email = () => ($('auth-email')?.value || '').trim().toLowerCase();
   const pass = () => $('auth-password')?.value || '';
@@ -35,6 +36,7 @@
 
   function passField(id,placeholder,autocomplete,minlength) { return '<div class="ag-pass-wrap"><input class="ag-input" id="'+id+'" type="password" autocomplete="'+autocomplete+'" '+(minlength?'minlength="8" ':'')+'placeholder="'+placeholder+'"><button class="ag-eye" type="button" data-auth-action="toggle-password" data-target="'+id+'" aria-label="Show password" title="Show password">◉</button></div>'; }
   function show(view) {
+    hideBoot();
     gate.classList.add('on'); document.body.classList.add('auth-mode');
     if (view === 'migrate') {
       gate.innerHTML = '<div class="ag-card"><div class="ag-brand">TRIP CALCULATOR</div><h1>Bring your existing data?</h1><p class="ag-sub">This phone has '+pendingLegacy.trips.length+' trips and '+pendingLegacy.exp.length+' expenses saved locally. Import them into '+escA(pendingUser.email)+'&#39;s account?</p><div class="ag-actions"><button class="ag-btn primary" data-auth-action="migrate">Import this phone&#39;s data</button><button class="ag-btn" data-auth-action="fresh">Start with an empty account</button></div><p class="ag-small">The original local data will be kept on this phone.</p><div id="auth-status" class="ag-status"></div></div>';
@@ -165,7 +167,7 @@
   const originalPaint=paint;
   paint=function(){originalPaint();accountCard();};
 
-  function showApp() { gate.classList.remove('on');document.body.classList.remove('auth-mode');if($('lock'))$('lock').classList.remove('on'); }
+  function showApp() { hideBoot();gate.classList.remove('on');document.body.classList.remove('auth-mode');if($('lock'))$('lock').classList.remove('on'); }
   function showError(m) { show('login');say(m||'Something went wrong. Please try again.',true); }
   async function finish(userObj,state,carryActive) {
     user=userObj;activeUid=userObj.id;loadingUid=null;
