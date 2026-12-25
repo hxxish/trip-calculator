@@ -4,6 +4,19 @@
   const AUTH_KEY = 'sb_publishable_Q06OiLrSOUNSoWw_pDW19A_Z0wIe1bC';
   const TABLE = 'tripcalc_records';
   const APP_URL = location.origin + location.pathname;
+  const bootStarted = Date.now();
+  const withTimeout = (promise, ms, label='Request timed out') => Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error(label)), ms))
+  ]);
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+    document.body.classList.remove('auth-mode');
+    const boot = document.getElementById('boot-screen');
+    if (boot) boot.classList.add('off');
+    const status = document.getElementById('st');
+    if (status) status.textContent = 'Offline · this device';
+    return;
+  }
   const client = window.supabase.createClient(AUTH_URL, AUTH_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
@@ -28,7 +41,12 @@
   document.body.classList.add('auth-mode');
   if ($('lock')) $('lock').classList.remove('on');
 
-  const hideBoot = () => { const boot=$('boot-screen'); if(boot)boot.classList.add('off'); };
+  const hideBoot = () => {
+    const boot=$('boot-screen');
+    if(!boot)return;
+    const wait=Math.max(0,450-(Date.now()-bootStarted));
+    setTimeout(()=>boot.classList.add('off'),wait);
+  };
   const escA = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const email = () => ($('auth-email')?.value || '').trim().toLowerCase();
   const pass = () => $('auth-password')?.value || '';
@@ -174,7 +192,7 @@
     K='tripcalc.v1.'+userObj.id; KA='tripcalc.active.'+userObj.id;
     if(!carryActive){try{A=JSON.parse(localStorage.getItem(KA)||'null');}catch(e){A=null;}}
     const meta=userObj.user_metadata||{};const displayName=String(meta.full_name||meta.name||meta.display_name||'').trim();AU={u:displayName};S=state;installAdapter(userObj.id);ready=true;got.t=1;got.e=1;lsSave();
-    if(!state.__cloudLoaded){delete state.__cloudLoaded;try{await writeRows(userObj.id,state);setSt('Synced');}catch(e){console.error(e);setSt('Saved on this phone');}}
+    if(!state.__cloudLoaded){delete state.__cloudLoaded;try{await withTimeout(writeRows(userObj.id,state),4500,'Cloud sync timed out');setSt('Synced');}catch(e){console.warn('Cloud sync deferred',e);setSt('Saved on this phone');}}
     else {delete state.__cloudLoaded;setSt('Synced');}
     window.dispatchEvent(new CustomEvent('tripcalc-account-change',{detail:{uid:userObj.id}}));
     showApp();accountCard();sched();tick();subscribe(userObj.id);
@@ -186,7 +204,7 @@
       pendingWrites=[];try{pendingWrites=JSON.parse(localStorage.getItem('tripcalc.pending.'+u.id)||'[]');}catch(e){}
       await flushPending(u.id);
       if(pendingWrites.length){const local=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');if(local){await finish(u,Object.assign(blank(),local),false);setSt('Offline · pending sync');return;}throw new Error('Some changes are still waiting to sync.');}
-      const rows=await getRows(u.id);
+      const rows=await withTimeout(getRows(u.id),4500,'Account data request timed out');
       passwordAdded=rows.some(r=>r.collection==='meta'&&r.doc_id==='auth'&&r.payload?.password_enabled===true);
       if(rows.length){const s=fromRows(rows);s.__cloudLoaded=true;await finish(u,s,false);return;}
       let cached=null;try{cached=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');}catch(e){}
@@ -299,7 +317,17 @@
     if(event==='SIGNED_OUT'){deactivate();return;}
     if(session&&['INITIAL_SESSION','SIGNED_IN','TOKEN_REFRESHED','USER_UPDATED'].includes(event))setTimeout(()=>activate(session),0);
   });
-  (async()=>{const {data,error}=await client.auth.getSession();if(error)showError(error.message);else if(data.session)await activate(data.session);else show('login');})();
+  (async()=>{
+    try {
+      const {data,error}=await withTimeout(client.auth.getSession(),5000,'Session check timed out');
+      if(error)showError(error.message);
+      else if(data.session)await activate(data.session);
+      else show('login');
+    } catch(e) {
+      console.warn('Initial session check unavailable',e);
+      showError('You appear to be offline. Reconnect to sign in; saved local data remains on this device.');
+    }
+  })();
   window.addEventListener('online',()=>{if(activeUid)flushPending(activeUid);});
   setInterval(()=>{if(activeUid){if(pendingWrites.length)flushPending(activeUid);else syncCloud(activeUid);}},15000);
 })();
