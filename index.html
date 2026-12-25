@@ -355,6 +355,20 @@ input,select{accent-color:var(--ac)}
   #s-set>#spl,#s-set>#scl{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 }
 
+@media(min-width:900px){
+ #live{padding:34px 48px;overflow:auto}
+ #live .lw{max-width:1040px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);grid-template-rows:auto auto auto 1fr auto auto;column-gap:42px;align-content:center}
+ #live .lt,#live #lnm,#live .lf,#live .lsub{grid-column:1}
+ #live .lt{align-self:end}
+ #live .lf{font-size:clamp(64px,7vw,104px);margin:24px 0 10px}
+ #live .lsub{font-size:42px}
+ #live #lrs,#live #lb,#live .glass{grid-column:2}
+ #live #lrs{grid-row:1;align-self:end}
+ #live #lb{grid-row:2/span 2}
+ #live .glass{margin-top:16px}
+ #live .end{grid-column:1/-1;grid-row:5;min-height:62px;margin-top:28px}
+ #live .rw{grid-column:1/-1;grid-row:6}
+}
 </style>
 </head>
 <body>
@@ -398,8 +412,8 @@ input,select{accent-color:var(--ac)}
   <div id="qpersonal" class="qmine"><div class="mu">Enter your vehicle number to see its live queue position and call status.</div></div><div style="margin-top:14px"><div class="rw"><b>Queue history</b><button class="lnk" data-act="qclearhistory">Clear</button></div><div id="qhistory" class="mu" style="margin-top:8px">No history yet.</div></div>
 </div>
 <div class="card">
-  <div class="qhead"><h2>Live queue</h2><span class="qstat"><i class="qdot"></i><span id="qstatus">Connecting…</span></span></div>
-  <div class="mu" id="qupdated" style="margin-top:4px">Waiting for first update</div>
+  <div class="qhead"><h2>Live queue</h2><span class="qstat"><i class="qdot"></i><span id="qstatus" role="status" aria-live="polite">Connecting…</span></span></div>
+  <div class="mu" id="qupdated" aria-live="polite" style="margin-top:4px">Waiting for first update</div>
   <div class="qtabs"><button class="chipb on" data-act="qtab" data-id="Lorry">Lorries</button><button class="chipb" data-act="qtab" data-id="Pickup">Pickups</button></div>
   <div id="qcount" class="mu"></div><div id="qitems" class="qlist"><div class="qempty">Loading queue…</div></div>
 </div>
@@ -442,11 +456,11 @@ input,select{accent-color:var(--ac)}
 <button data-go="set"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h8M19 6h1M4 12h2M13 12h7M4 18h9M20 18h0"/><circle cx="15.5" cy="6" r="2.5"/><circle cx="9.5" cy="12" r="2.5"/><circle cx="16.5" cy="18" r="2.5"/></svg>Settings</button>
 </div></nav>
 
-<div id="live"><div class="lw">
+<div id="live" role="dialog" aria-modal="true" aria-label="Active trip"><div class="lw">
 <div class="lt"><span><span class="dot"></span> Trip in progress</span><span class="badge" id="lbad">Day rate</span></div>
 <div id="lnm"><div class="live-trip-name"></div><div class="live-start-time"></div></div>
-<div class="lf" id="lf">MVR 0</div>
-<div class="lsub" id="lt">00:00</div>
+<div class="lf" id="lf" aria-live="off">MVR 0</div>
+<div class="lsub" id="lt" aria-live="off">00:00</div>
 <div class="seg2" id="lrs"></div>
 <div class="glass"><div class="bd" id="lb"></div></div>
 <div class="glass"><b>Extra cost</b><input id="xi" type="number" inputmode="decimal" min="0" placeholder="Amount (MVR)"><input id="xdi" type="text" placeholder="Detail (e.g. waiting, luggage)"></div>
@@ -455,7 +469,7 @@ input,select{accent-color:var(--ac)}
 <div class="rw" style="margin-top:6px"><button class="lnk" style="color:inherit" data-act="min">Back to home</button><button class="lnk" id="cx" style="color:inherit" data-act="cancel">Cancel trip</button></div>
 </div></div>
 
-<div id="sheet"><div class="bk"></div><div id="pn"></div></div>
+<div id="sheet" aria-hidden="true"><div class="bk"></div><div id="pn" tabindex="-1"></div></div>
 <input type="file" id="imp" accept=".json,application/json" hidden>
 <div id="toast"></div>
 
@@ -646,8 +660,9 @@ const paidV=()=>Q('input[name=pd]:checked').value==='1';
 const seg=t=>`<label>Rate</label><div class="pl">${S.set.plans.map((p,i)=>`<label><input type="radio" name="rt" value="${esc(p.id)}" ${(t?p.id===t:i===0)?'checked':''}><b>${esc(p.name)}</b><small>${fR(p.base)} + ${fR(p.pm)}/min</small></label>`).join('')}</div>`;
 const payf=t=>`${fld('f-fr','From (optional)','text','autocomplete="off" value="'+esc(t.from)+'"')}${fld('f-to','To (optional)','text','autocomplete="off" value="'+esc(t.to)+'"')}${fld('f-c','Customer (optional)','text','autocomplete="off" value="'+esc(t.cust)+'"')}<label>Payment</label><div class="seg"><label><input type="radio" name="pd" value="1" ${t.paid===false?'':'checked'}><b>Paid</b></label><label><input type="radio" name="pd" value="0" ${t.paid===false?'checked':''}><b>Unpaid</b></label></div>`;
 const fld=(id,l,t,x)=>`<label for="${id}">${l}</label><input id="${id}" type="${t||'text'}" ${x||''}>`;
-const openS=h=>{$('pn').innerHTML=h;$('sheet').classList.add('on')};
-const closeS=()=>{MODE='';$('sheet').classList.remove('on')};
+let sheetReturnFocus=null;
+const openS=h=>{sheetReturnFocus=document.activeElement;$('pn').innerHTML=h;$('sheet').classList.add('on');$('sheet').setAttribute('aria-hidden','false');$('pn').setAttribute('role','dialog');$('pn').setAttribute('aria-modal','true');const title=$('pn').querySelector('h2');if(title){title.id='sheet-title';title.tabIndex=-1;$('pn').setAttribute('aria-labelledby','sheet-title');title.focus()}else $('pn').focus()};
+const closeS=()=>{MODE='';$('sheet').classList.remove('on');$('sheet').setAttribute('aria-hidden','true');if(sheetReturnFocus&&sheetReturnFocus.isConnected)sheetReturnFocus.focus()};
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 const sStart=()=>{MODE='';openS(`<h2>Start a trip</h2>${fld('f-nm','Trip name (optional)','text','placeholder="e.g. Airport run" autocomplete="off"')}${seg()}${fld('f-s','Start time','time','value="'+nowT()+'"')}<button class="btn" data-now="f-s" style="margin-top:8px;width:100%">Set to now</button><button class="btn pri" data-act="go">Start trip</button>`)};
 const sManual=t=>{MODE='man';EID=t?t.id:null;t=t||{};const startDate=t.date||today(),endDate=t.next?dts(new Date(new Date(startDate+'T00:00:00').getTime()+864e5)):startDate;openS(`<h2>${EID?'Edit trip '+EID:'Add a past trip'}</h2>${fld('f-nm','Trip name','text','autocomplete="off" value="'+esc(t.name)+'"')}${seg(t.type)}<div class="r2"><div>${fld('f-d','Start date','date','value="'+startDate+'"')}</div><div>${fld('f-edate','End date','date','value="'+endDate+'"')}</div></div><div class="r2"><div>${fld('f-s','Start','time','value="'+(t.a||'')+'"')}</div><div>${fld('f-e','End','time','value="'+(t.b||'')+'"')}</div></div><div class="r2" style="margin-top:8px"><button class="btn" data-now="f-s">Start now</button><button class="btn" data-now="f-e">End now</button></div>${fld('f-x','Extra cost (MVR)','number','inputmode="decimal" min="0" value="'+(t.xc||'')+'"')}${fld('f-xd','Extra cost detail','text','value="'+esc(t.xd)+'"')}${payf(t)}<div class="bd" id="mp"></div><button class="btn pri" data-act="msave">${EID?'Save changes':'Save trip'}</button>`);mprev()};
@@ -689,21 +704,23 @@ function billC(d){
   y+=56+46;x.fillStyle=muted;x.font='22px sans-serif';x.fillText('Thank you for riding with us',W/2,y);
   return c;
 }
-function pdfFrom(c){
-  const j=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),n=j.length,b=new Uint8Array(n);for(let i=0;i<n;i++)b[i]=j.charCodeAt(i);
-  const w=c.width,h=c.height,pw=420,ph=Math.round(pw*h/w),enc=new TextEncoder(),parts=[],off=[];let len=0;
-  const add=x=>{const u=typeof x==='string'?enc.encode(x):x;parts.push(u);len+=u.length};
-  const obj=x=>{off.push(len);add(x)};
-  add('%PDF-1.4\n');
-  obj('1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n');
-  obj('2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n');
-  obj(`3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>endobj\n`);
-  obj(`4 0 obj<</Type/XObject/Subtype/Image/Width ${w}/Height ${h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${n}>>stream\n`);add(b);add('\nendstream endobj\n');
-  const cs=`q ${pw} 0 0 ${ph} 0 0 cm /I Do Q`;
-  obj(`5 0 obj<</Length ${cs.length}>>stream\n${cs}\nendstream endobj\n`);
-  const xr=len;add('xref\n0 6\n0000000000 65535 f \n'+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
-  return new Blob(parts,{type:'application/pdf'});
+function pdfFromPages(canvases){
+ const enc=new TextEncoder(),parts=[],offsets=[];let length=0;
+ const add=v=>{const b=typeof v==='string'?enc.encode(v):v;parts.push(b);length+=b.length};
+ const obj=(id,v)=>{offsets[id]=length;add(id+' 0 obj\\n'+v+'\\nendobj\\n')};
+ const pages=canvases.map(c=>{const raw=atob(c.toDataURL('image/jpeg',.92).split(',')[1]),b=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);return{w:c.width,h:c.height,b}});
+ const kids=pages.map((_,i)=>`${3+i*3} 0 R`).join(' ');
+ add('%PDF-1.4\\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Kids[${kids}]/Count ${pages.length}>>`);
+ pages.forEach((p,i)=>{const page=3+i*3,img=page+1,content=page+2,pw=420,ph=Math.round(pw*p.h/p.w),stream=`q ${pw} 0 0 ${ph} 0 0 cm /Im Do Q`;
+  obj(page,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${pw} ${ph}]/Resources<</XObject<</Im ${img} 0 R>>>>/Contents ${content} 0 R>>`);
+  offsets[img]=length;add(`${img} 0 obj<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.b.length}>>stream\\n`);add(p.b);add('\\nendstream endobj\\n');
+  obj(content,`<</Length ${stream.length}>>stream\\n${stream}\\nendstream`);
+ });
+ const xref=length,size=3+pages.length*3;add(`xref\\n0 ${size}\\n0000000000 65535 f \\n`);for(let i=1;i<size;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \\n');
+ add(`trailer<</Size ${size}/Root 1 0 R>>\\nstartxref\\n${xref}\\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'});
 }
+function pdfFrom(c){return pdfFromPages([c])}
 function monthlyReport(){
   const trips=S.trips.filter(inM).sort(cmp),expenses=S.exp.filter(inM),income=trips.reduce((a,t)=>a+t.total,0),cost=expenses.reduce((a,x)=>a+x.amt,0),profit=income-cost,minutes=trips.reduce((a,t)=>a+t.dur,0),unpaid=trips.filter(t=>t.paid===false).reduce((a,t)=>a+t.total,0);
   const W=900,H=Math.max(1120,760+trips.length*46+expenses.length*38),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--bg').trim(),card=cs.getPropertyValue('--card').trim(),tx=cs.getPropertyValue('--tx').trim(),mu=cs.getPropertyValue('--mu').trim(),ac=cs.getPropertyValue('--ac').trim(),bd=cs.getPropertyValue('--bd').trim();
@@ -716,7 +733,8 @@ function monthlyReport(){
   y+=18;x.fillStyle=tx;x.font='700 24px sans-serif';x.fillText('Expenses',56,y);y+=34;x.font='17px sans-serif';for(const e of expenses){x.fillStyle=tx;x.fillText((e.date+'  '+(e.label||'Expense')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(e.amt),844,y);x.textAlign='left';y+=38}
   if(!expenses.length){x.fillStyle=mu;x.fillText('No expenses recorded this month.',56,y)}
   x.fillStyle=mu;x.font='14px sans-serif';x.fillText('Generated '+new Date().toLocaleString(),56,H-28);
-  shareFile(pdfFrom(c),'trip-report-'+mon+'.pdf','application/pdf');
+  const pages=[];for(let top=0;top<c.height;top+=1200){const page=document.createElement('canvas');page.width=W;page.height=Math.min(1200,c.height-top);page.getContext('2d').drawImage(c,0,top,W,page.height,0,0,W,page.height);pages.push(page)}
+  shareFile(pdfFromPages(pages),'trip-report-'+mon+'.pdf','application/pdf');
 }
 async function shareFile(blob,name,type){
   const f=new File([blob],name,{type});
@@ -945,6 +963,15 @@ const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=
   open(){live=true;sched();tick()},min(){live=false;sched()},
   rp(id){A.type=id;saveA();tick()},
   cancel(){const b=$('cx');if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Tap again to discard trip';setTimeout(()=>{b.classList.remove('arm');b.textContent='Cancel trip'},3000)}else{b.classList.remove('arm');b.textContent='Cancel trip';A=null;saveA();live=false;vib();sched();toast('Trip cancelled')}}};
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('sheet').classList.contains('on')){e.preventDefault();closeS();return}
+ if(e.key==='Tab'&&$('sheet').classList.contains('on')){
+  const a=[...$('pn').querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
+  if(!a.length){e.preventDefault();$('pn').focus();return}
+  if(e.shiftKey&&document.activeElement===a[0]){e.preventDefault();a[a.length-1].focus()}
+  else if(!e.shiftKey&&document.activeElement===a[a.length-1]){e.preventDefault();a[0].focus()}
+ }
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button,.bk');if(!b)return;const d=b.dataset;
   if(b.classList.contains('bk'))closeS();
