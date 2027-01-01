@@ -8,32 +8,11 @@ The bottom navigation order must remain **Home → Trips → Queue → Money →
 
 ## English source strings
 
-- '+placeholder+' →
-- ) format( →
-- ),new Date().toLocaleDateString( →
-- )?.value || →
-- )return say( →
-- / month →
-- / week →
-- &&QPOSALERT)await qnotify( →
 - + Add a past trip →
 - + Add cost →
 - + Add expense →
 - + Add past trip →
 - + Add plan →
-- +esc(new Date(h.at).toLocaleString())+ →
-- +tms(new Date(A.S))+ →
-- 18px sans-serif →
-- 20px sans-serif →
-- 22px sans-serif →
-- 24px sans-serif →
-- 26px sans-serif →
-- 700 28px sans-serif →
-- 700 30px sans-serif →
-- 700 40px sans-serif →
-- 700 46px sans-serif →
-- 800 30px sans-serif →
-- 800 48px sans-serif →
 - A gentle reminder every 30 days. →
 - Account data request timed out →
 - Account load failed →
@@ -44,8 +23,6 @@ The bottom navigation order must remain **Home → Trips → Queue → Money →
 - Add expense →
 - Add it to your home screen →
 - Add regular cost →
-- ag-btn primary →
-- ag-input ag-code →
 - Alerts not enabled →
 - All →
 - Allow notifications in browser settings →
@@ -59,7 +36,6 @@ The bottom navigation order must remain **Home → Trips → Queue → Money →
 - Backup reminders →
 - Backup reminders off →
 - Bill no. →
-- btn pri →
 - Call alerts →
 - Cancel trip →
 - Check your email for the 6-digit confirmation code. →
@@ -86,7 +62,6 @@ The bottom navigation order must remain **Home → Trips → Queue → Money →
 - Dark →
 - day min × →
 - Day rate →
-- del e →
 - DELETE →
 - Detail (e.g. waiting, luggage) →
 - Dhivehi — translation pending →
@@ -130,7 +105,6 @@ The bottom navigation order must remain **Home → Trips → Queue → Money →
 - Import backup →
 - Import failed: →
 - Importing your data… →
-- in navigator&&location.protocol.startsWith( →
 - in profit. →
 - in queue →
 - Initial session check unavailable →
@@ -180,8 +154,6 @@ The bottom navigation order must remain **Home → Trips → Queue → Money →
 - Position alerts →
 - Position changed to # →
 - Previous month →
-- qhome-state called →
-- qrow'+(mine?' mine':'')+' →
 - Queue →
 - Queue history →
 - Queue history cleared →
