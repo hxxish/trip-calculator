@@ -1,0 +1,222 @@
+# Dhivehi translation source — Trip Calculator
+
+This is the English source text extracted from the app's visible interface, forms, feedback, authentication screens, queue messages, and report/bill labels.
+
+**How to translate:** Add your Dhivehi translation after each `→`. Keep placeholders, values, and product names such as `MVR`, `PDF`, `Home`, `Trips`, `Queue`, `Money`, and `Settings` as you prefer. If a line should remain English, write `KEEP ENGLISH`.
+
+The bottom navigation order must remain **Home → Trips → Queue → Money → Settings** (left to right). The labels themselves can be translated once you provide them.
+
+## English source strings
+
+- + Add a past trip →
+- + Add cost →
+- + Add expense →
+- + Add past trip →
+- + Add plan →
+- A gentle reminder every 30 days. →
+- Account data request timed out →
+- Account load failed →
+- Active trip →
+- Add →
+- Add a password →
+- Add a past trip →
+- Add expense →
+- Add it to your home screen →
+- Add regular cost →
+- Alerts not enabled →
+- All →
+- Allow notifications in browser settings →
+- Amount (MVR) →
+- Appearance →
+- At least 8 characters →
+- Auto →
+- Back to home →
+- Back up →
+- Backup and sync →
+- Backup reminders →
+- Backup reminders off →
+- Bill no. →
+- Call alerts →
+- Cancel trip →
+- Check your email for the 6-digit confirmation code. →
+- Choose a new password →
+- Choose the language used in the app interface. →
+- Choose the progress shown on Home. Weekly goals run Sunday to Saturday. →
+- Clear →
+- Cloud refresh failed →
+- Cloud sync deferred →
+- Cloud sync timed out →
+- Code sent. Check your inbox, including spam. →
+- Compared with →
+- Connecting… →
+- Connection issue →
+- Could not copy →
+- Could not create your account data. Please try again. →
+- Could not delete →
+- Could not load queue →
+- Could not load your account data. Check your connection and try again. →
+- Could not save →
+- Could not save, try again →
+- Could not sync password setting →
+- Daily →
+- Dark →
+- day min × →
+- Day rate →
+- DELETE →
+- Detail (e.g. waiting, luggage) →
+- Dhivehi — translation pending →
+- e.g. 257 →
+- e.g. Airport run →
+- e.g. fuel, repairs →
+- e.g. Hilux pickup →
+- e.g. Lorry standard →
+- e.g. Phone bill →
+- Earned today →
+- Earnings goal →
+- Edit →
+- Edit cost →
+- Edit expense →
+- Edit rate plan →
+- Edit trip →
+- Edit vehicle profile →
+- Email and password →
+- End trip →
+- English →
+- Enter a date and amount →
+- Enter your email address first. →
+- Enter your email address. →
+- Enter your email and password. →
+- Enter your vehicle number →
+- Enter your vehicle number to see its live queue position and call status. →
+- Expense added →
+- Expenses →
+- Export backup →
+- Export monthly report (PDF) →
+- Extra cost →
+- First hour →
+- From (optional) →
+- Getting things ready… →
+- Goal reached 🎉 →
+- Good evening →
+- Hello →
+- Hide password →
+- Home →
+- If an account exists, a password reset email has been sent. →
+- Import backup →
+- Import failed: →
+- Importing your data… →
+- in profit. →
+- in queue →
+- Initial session check unavailable →
+- Keep a copy in case you change phones. →
+- Language →
+- Last updated →
+- Light →
+- Live queue →
+- Loading queue… →
+- Loading Trip Calculator →
+- Loading… →
+- Lorries →
+- Lorry →
+- Maldives Port Authority →
+- matching trips →
+- min × →
+- Money →
+- Month profit →
+- Monthly earnings report →
+- MVR 0 →
+- New rate plan →
+- Next month →
+- night min × →
+- Night rate →
+- No history yet. →
+- No previous-month data to compare yet. →
+- Notifications are not supported on this device →
+- Off →
+- Offline · changes may not sync →
+- Offline · pending sync →
+- Offline · this device →
+- Open queue →
+- Open trip →
+- Opening Google sign-in… →
+- Owed to you →
+- Paid →
+- Personal tracker →
+- Pickup →
+- Pickup rent →
+- Pickup special →
+- Pickup standard →
+- Pickups →
+- Plan name →
+- Please try again. →
+- Port Authority queue →
+- Position # →
+- Position alerts →
+- Position changed to # →
+- Previous month →
+- Queue →
+- Queue history →
+- Queue history cleared →
+- Queue notification failed →
+- Rate plans →
+- Recent trips →
+- Refresh →
+- Regular costs →
+- Repeat password →
+- Request timed out →
+- Save changes →
+- Save vehicle →
+- Saved on this phone →
+- Saved on this phone. Use a backup to move your trips to another phone. →
+- Search all trips →
+- See all →
+- Segoe UI →
+- Sending reset email… →
+- Sending your code… →
+- Session check timed out →
+- Settings →
+- Show password →
+- Signing in… →
+- Some changes are still waiting to sync. →
+- Start time →
+- Start trip →
+- Tap again to delete →
+- Tap again to discard trip →
+- TC →
+- Thank you for riding with us →
+- this week →
+- This week’s goal →
+- Time to back up your records →
+- to go · earned →
+- Today’s goal →
+- Track your vehicle →
+- Trip bill →
+- Trip Calculator →
+- TRIP CALCULATOR →
+- Trip cancelled →
+- Trip in progress →
+- Trip in progress · →
+- Trip name →
+- Trip name (optional) →
+- Trip time →
+- Trips →
+- Trips today →
+- Unexpected queue response →
+- Unpaid →
+- Use it like an app →
+- Vehicle name →
+- Vehicle number →
+- Vehicle queue →
+- Vehicle reminder →
+- Vehicle tracking saved →
+- Vehicle type →
+- View →
+- Waiting for first update →
+- Weekly →
+- you@example.com →
+- Your current queue position →
+- Your name →
+
+## Notes
+- Trip names, user-entered text inclusions/notes, vehicle names, custom rate-plan names, and custom cost names are user data, not interface strings. They should remain exactly as entered and must not be auto-translated.
+- The font file `NotoSans_Faruma_U18.ttf` remains in the repository. The app is currently English-only while translations are prepared.
