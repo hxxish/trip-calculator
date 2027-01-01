@@ -881,7 +881,7 @@ function billD(t){
   return{head:v.biz||'Trip Bill',phone:v.bphone||'',meta:m,rows:rows(asR(t),t.xc),xd:t.xd,total:money(t.total),paid:t.paid!==false};
 }
 function billH(d){
-  return `<div class="rc"><div class="rh"><b data-user-content="true">${esc(d.head)}</b><span data-user-content="true">${esc(d.phone)}</span></div><div class="rb">${d.meta.map(m=>`<div class="rw"><span class="mu">${tr(m[0])}</span><span data-user-content="true">${esc(m[1])}</span></div>`).join('')}<hr>${d.rows.map(m=>`<div class="rw"><span>${tr(m[0])}</span><span data-user-content="true">${m[1]}</span></div>`).join('')}${d.xd?`<div class="mu">${tr('Extra:')} <span data-user-content="true">${esc(d.xd)}</span></div>`:''}<div class="rt"><span>${tr('Total')}</span><b data-user-content="true">${d.total}</b></div><div class="rs ${d.paid?'':'u'}">${tr(d.paid?'PAID':'UNPAID')}</div></div><div class="rf">${tr('Thank you for riding with us')}</div></div>`;
+  return `<div class="rc"><div class="rh"><b data-user-content="true">${esc(d.head)}</b><span data-user-content="true">${esc(d.phone)}</span></div><div class="rb">${d.meta.map(m=>`<div class="rw"><span class="mu">${tr(m[0])}</span><span data-user-content="true">${esc(m[1])}</span></div>`).join('')}<hr>${d.rows.map(m=>`<div class="rw"><span>${tr(m[0])}</span><span data-user-content="true">${m[1]}</span></div>`).join('')}${d.xd?`<div class="mu">${tr('Extra:')} <span data-user-content="true">${esc(d.xd)}</span></div>`:''}<div class="rt"><span>${tr('TOTAL')}</span><b data-user-content="true">${d.total}</b></div><div class="rs ${d.paid?'':'u'}">${tr(d.paid?'PAID':'UNPAID')}</div></div><div class="rf">${tr('Thank you for riding with us')}</div></div>`;
 }
 function billC(d){
   const W=800,P=48,H=212+(d.meta.length-1)*46+8+d.rows.length*46+(d.xd?46:0)+240;
@@ -935,7 +935,7 @@ function monthlyReport(){
   x.font='17px "Noto Sans Faruma",sans-serif';for(const t of trips){x.fillStyle=tx;x.fillText((t.date+'  '+t.a+'–'+t.b+'  '+(t.name||'Trip')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(t.total)+(t.paid===false?' · '+tr('UNPAID'):''),844,y);x.textAlign='left';y+=46}
   if(!trips.length){x.fillStyle=mu;x.fillText(tr('No trips recorded this month.'),56,y);y+=40}
   y+=18;x.fillStyle=tx;x.font='700 24px "Noto Sans Faruma",sans-serif';x.fillText(tr('Expenses'),56,y);y+=34;x.font='17px "Noto Sans Faruma",sans-serif';for(const e of expenses){x.fillStyle=tx;x.fillText((e.date+'  '+(e.label||'Expense')).slice(0,55),56,y);x.textAlign='right';x.fillText(money(e.amt),844,y);x.textAlign='left';y+=38}
-  if(!expenses.length){x.fillStyle=mu;x.fillText('No expenses recorded this month.',56,y)}
+  if(!expenses.length){x.fillStyle=mu;x.fillText(L('No expenses recorded this month.',tr('No expenses this month.')),56,y)}
   x.fillStyle=mu;x.font='14px "Noto Sans Faruma",sans-serif';x.fillText('Generated '+new Date().toLocaleString(),56,H-28);
   const pages=[];for(let top=0;top<c.height;top+=1200){const page=document.createElement('canvas');page.width=W;page.height=Math.min(1200,c.height-top);page.getContext('2d').drawImage(c,0,top,W,page.height,0,0,W,page.height);pages.push(page)}
   shareFile(pdfFromPages(pages),'trip-report-'+mon+'.pdf','application/pdf');
