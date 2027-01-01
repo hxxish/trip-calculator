@@ -615,7 +615,9 @@ const DHIVEHI_SKIP='#veh,#spl b,#scl b,#xl b,#acc .mu,#acc b,#qhist,.trip-name,.
   if(APP_LANG!=="dv"||!node||node.nodeType!==3)return;
   const p=node.parentElement;if(!p||p.closest(DHIVEHI_SKIP))return;
   const raw=node.nodeValue,trim=raw.trim();if(!trim)return;
-  const value=DHIVEHI_TEXT[trim];if(!value)return;
+  let value=DHIVEHI_TEXT[trim];
+  if(!value){const prefix=Object.keys(DHIVEHI_TEXT).filter(k=>k.endsWith(":" )||k.endsWith("#")||k.endsWith("·")).sort((a,b)=>b.length-a.length).find(k=>trim.startsWith(k));if(prefix){const tail=trim.slice(prefix.length);value=DHIVEHI_TEXT[prefix].replace("#","")+tail;}}
+  if(!value)return;
   const start=raw.match(/^\\s*/)?.[0]||"",end=raw.match(/\\s*$/)?.[0]||"";
   node.nodeValue=start+value+end;
 }
