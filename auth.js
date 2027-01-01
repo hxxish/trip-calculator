@@ -310,7 +310,7 @@
     else if(a==='open-set-password'){show('set-password');}
     else if(a==='cancel-password'){showApp();accountCard();}
     else if(a==='google')await google();
-    else if(a==='resend-otp'){const em=otpEmail;if(!em)return; say('Sending another code…');const {error}=await client.auth.resend({type:'signup',email:em});if(error)say(error.message,true);else say('APP.A new verification code has been sent.');}
+    else if(a==='resend-otp'){const em=otpEmail;if(!em)return; say('Sending another code…');const {error}=await client.auth.resend({type:'signup',email:em});if(error)say(error.message,true);else say('A new verification code has been sent.');}
     else if(a==='verify-otp')await verifyOtp();
     else if(a==='password-login')await passwordLogin();
     else if(a==='signup')await signup();
