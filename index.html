@@ -623,9 +623,9 @@ function translateDhivehiNode(node){
   const p=node.parentElement;if(!p||p.closest(DHIVEHI_SKIP))return;
   const raw=node.nodeValue,trim=raw.trim();if(!trim)return;
   let value=DHIVEHI_TEXT[trim];
-  const monthly=trim.match(/^Monthly equivalent: (.+?) · about (.+?) per calendar day\\.$/);
+  const monthly=trim.match(/^Monthly equivalent: (.+?) · about (.+?) per calendar day\.$/);
   if(!value&&monthly)value=DHIVEHI_TEXT["Monthly equivalent:"]+" "+monthly[1]+" · ގާތްގަނޑަކަށް ދުވާލަކު "+monthly[2]+".";
-  const minutes=trim.match(/^(\\d+) min$/);
+  const minutes=trim.match(/^(\d+) min$/);
   if(!value&&minutes)value=minutes[1]+" "+DHIVEHI_TEXT.min;
   const migration=trim.match(/^This phone has (\d+) trips and (\d+) expenses saved locally\. Import them into (.+)'s account\?$/);
   if(!value&&migration)value='މި ފޯނުގައި '+migration[1]+' ދަތުރާއި '+migration[2]+' ޚަރަދު ސޭވްކުރެވިފައި އެބަހުއްޓެވެ. އެ ޑޭޓާ '+migration[3]+' ގެ އެކައުންޓަށް އިމްޕޯޓްކުރަންވީތޯ؟';
@@ -866,7 +866,7 @@ function billD(t){
   return{head:v.biz||'Trip Bill',phone:v.bphone||'',meta:m,rows:rows(asR(t),t.xc),xd:t.xd,total:money(t.total),paid:t.paid!==false};
 }
 function billH(d){
-  return `<div class="rc"><div class="rh"><b>${esc(d.head)}</b><span>${esc(d.phone)}</span></div><div class="rb">${d.meta.map(m=>`<div class="rw"><span class="mu">${m[0]}</span><span>${esc(m[1])}</span></div>`).join('')}<hr>${d.rows.map(m=>`<div class="rw"><span>${m[0]}</span><span>${m[1]}</span></div>`).join('')}${d.xd?`<div class="mu">Extra: ${esc(d.xd)}</div>`:''}<div class="rt"><span>Total</span><b>${d.total}</b></div><div class="rs ${d.paid?'':'u'}">${d.paid?'PAID':'UNPAID'}</div></div><div class="rf">Thank you for riding with us</div></div>`;
+  return `<div class="rc"><div class="rh"><b data-user-content="true">${esc(d.head)}</b><span data-user-content="true">${esc(d.phone)}</span></div><div class="rb">${d.meta.map(m=>`<div class="rw"><span class="mu">${m[0]}</span><span data-user-content="true">${esc(m[1])}</span></div>`).join('')}<hr>${d.rows.map(m=>`<div class="rw"><span>${m[0]}</span><span data-user-content="true">${m[1]}</span></div>`).join('')}${d.xd?`<div class="mu">Extra: <span data-user-content="true">${esc(d.xd)}</span></div>`:''}<div class="rt"><span>Total</span><b data-user-content="true">${d.total}</b></div><div class="rs ${d.paid?'':'u'}">${d.paid?'PAID':'UNPAID'}</div></div><div class="rf">Thank you for riding with us</div></div>`;
 }
 function billC(d){
   const W=800,P=48,H=212+(d.meta.length-1)*46+8+d.rows.length*46+(d.xd?46:0)+240;
