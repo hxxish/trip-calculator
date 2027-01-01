@@ -1067,6 +1067,7 @@ const acts={start:sStart,go,manual(){sManual()},edit(id){sManual(S.trips.find(t=
   bpdf(id){shareFile(pdfFrom(billC(billD(S.trips.find(x=>x.id===id)))),'bill-'+id+'.pdf','application/pdf')},
   vsave(){const g=i=>$(i).value.trim();S.set.veh={name:g('f-vn'),plate:g('f-vp'),driver:g('f-vd'),dphone:g('f-vq'),biz:g('f-vb'),bphone:g('f-vt'),reg:$('f-vr').value,ins:$('f-vi').value};saveSet();closeS()},
   th(id){TH=id;try{localStorage.setItem(KT,id)}catch(e){}if(id==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=id;const tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();sched()},
+  goalMode(id){S.set.goalMode=id==='weekly'?'weekly':'daily';saveSet();sched()},
   copy(id){copyT(billT(S.trips.find(t=>t.id===id)))},
   paid(id){put('trips',Object.assign({},S.trips.find(t=>t.id===id),{paid:true}))},
   undo(){const f=UN;UN=null;$('toast').classList.remove('on');f&&f()},
