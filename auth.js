@@ -17,6 +17,8 @@
     if (status) status.textContent = 'Offline · this device';
     return;
   }
+  const APP=window.TripCalcBridge;
+  if(!APP) throw new Error('Trip Calculator app state bridge is unavailable. Refresh the page.');
   const client = window.supabase.createClient(AUTH_URL, AUTH_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
