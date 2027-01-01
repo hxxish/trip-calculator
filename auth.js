@@ -37,6 +37,9 @@
   document.head.appendChild(css);
   const gate = document.createElement('div');
   gate.id = 'auth-gate';
+  gate.dir = 'ltr';
+  gate.style.direction = 'ltr';
+  gate.style.textAlign = 'left';
   document.body.appendChild(gate);
   document.body.classList.add('auth-mode');
   if ($('lock')) $('lock').classList.remove('on');
