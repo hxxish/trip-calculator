@@ -629,7 +629,7 @@ function translateDhivehiNode(node){
   if(!value&&minutes)value=minutes[1]+" "+DHIVEHI_TEXT.min;
   const migration=trim.match(/^This phone has (\d+) trips and (\d+) expenses saved locally\. Import them into (.+)'s account\?$/);
   if(!value&&migration)value='މި ފޯނުގައި '+migration[1]+' ދަތުރާއި '+migration[2]+' ޚަރަދު ސޭވްކުރެވިފައި އެބަހުއްޓެވެ. އެ ޑޭޓާ '+migration[3]+' ގެ އެކައުންޓަށް އިމްޕޯޓްކުރަންވީތޯ؟';
-  if(!value){const prefix=Object.keys(DHIVEHI_TEXT).filter(k=>k.endsWith(":" )||k.endsWith("#")||k.endsWith("·")).sort((a,b)=>b.length-a.length).find(k=>trim.startsWith(k));if(prefix){const tail=trim.slice(prefix.length);value=DHIVEHI_TEXT[prefix].replace("#","")+tail;}}
+  if(!value){const prefix=Object.keys(DHIVEHI_TEXT).filter(k=>k.endsWith(":" )||k.endsWith("#")||k.endsWith("·")).sort((a,b)=>b.length-a.length).find(k=>trim.startsWith(k));if(prefix){const tail=trim.slice(prefix.length);value=prefix.endsWith("#")?DHIVEHI_TEXT[prefix].replace("#",tail):DHIVEHI_TEXT[prefix]+tail;}}
   if(!value)return;
   const start=raw.match(/^\\s*/)?.[0]||"",end=raw.match(/\\s*$/)?.[0]||"";
   dhivehiOriginalText.set(node,raw);dhivehiTouchedText.add(node);
@@ -674,6 +674,7 @@ const dateLocale=()=>APP_LANG==='dv'?'dv-MV':'en-US';
 const showDate=(value,options)=>{const d=value instanceof Date?value:new Date(String(value).length===10?value+'T00:00:00':value);return d.toLocaleDateString(dateLocale(),options||{day:'numeric',month:'short',year:'numeric'});};
 const showDateTime=value=>new Date(value).toLocaleString(dateLocale());
 const durationText=n=>APP_LANG==='dv'?Number(n).toLocaleString('en-US')+' '+DHIVEHI_TEXT.min:Number(n).toLocaleString('en-US')+' min';
+const tripCountText=n=>APP_LANG==='dv'?Number(n).toLocaleString('en-US')+' '+DHIVEHI_TEXT.trips:Number(n).toLocaleString('en-US')+' trips';
 const money=n=>{const amount=Math.round(n).toLocaleString('en-US');return APP_LANG==='dv'?String.fromCharCode(0x2066)+amount+'⃂'+String.fromCharCode(0x2069):'MVR '+amount};
 const fR=n=>{const amount=(+n).toLocaleString('en-US',{maximumFractionDigits:2});return APP_LANG==='dv'?String.fromCharCode(0x2066)+amount+'⃂'+String.fromCharCode(0x2069):'MVR '+amount};
 const tod=m=>{const d=new Date(m*6e4);return d.getHours()*60+d.getMinutes()};
@@ -1021,7 +1022,7 @@ function qrender(){
   const called=!!QVEH.code&&qcalled();p.classList.toggle('called',called);
   if(!QVEH.code)setH(p,'<div class="mu">Enter your vehicle number to see its live queue position and call status.</div>');
   else if(called){const ago=qcalledAgo(qcalledEntry());setH(p,'<div class="qcalled">CALLED'+(ago?' · '+esc(ago)+' ago':'')+'</div><div class="qplate">'+esc(queueType(QVEH.type))+' · '+esc(QVEH.code)+'</div><div class="mu">Your vehicle has been called. Check the Port Authority instructions and proceed when directed.</div>')}
-  else if(idx>=0){const item=list[idx];setH(p,'<div class="mu">YOUR CURRENT POSITION</div><div class="rw" style="align-items:center"><div><div class="big">#'+(idx+1)+'</div><div class="qplate">'+esc(queueType(QVEH.type))+' · '+esc(item.short_code)+'</div></div><span class="qtag">In queue</span></div><div class="mu">Queue number '+(idx+1)+(item.slot_number!=null?' · Slot '+esc(item.slot_number):'')+'</div>')}
+  else if(idx>=0){const item=list[idx];setH(p,'<div class="mu">'+(APP_LANG==='dv'?DHIVEHI_TEXT['Your current queue position']:'YOUR CURRENT POSITION')+'</div><div class="rw" style="align-items:center"><div><div class="big">#'+(idx+1)+'</div><div class="qplate">'+esc(queueType(QVEH.type))+' · '+esc(item.short_code)+'</div></div><span class="qtag">In queue</span></div><div class="mu">'+(APP_LANG==='dv'?DHIVEHI_TEXT['Queue number']+' ':'Queue number ')+(idx+1)+(item.slot_number!=null?' · Slot '+esc(item.slot_number):'')+'</div>')}
   else if(QD)setH(p,'<div class="qplate">'+esc(queueType(QVEH.type))+' · '+esc(QVEH.code)+'</div><div class="mu">Not currently listed in the '+esc(QVEH.type.toLowerCase())+' queue.</div>');
   else setH(p,'<div class="mu">Waiting for queue data…</div>');
   const home=$('qhome');if(home){home.hidden=!QVEH.code;const hd=$('qhomedetail');if(hd){if(called)hd.innerHTML='<div class="qhome-state called"><span class="qhome-label">CALLED'+(qcalledAgo(qcalledEntry())?' · '+esc(qcalledAgo(qcalledEntry()))+' ago':'')+'</span><span class="qhome-note">Proceed when directed</span></div>';else if(idx>=0)hd.innerHTML='<div class="qhome-state"><strong>#'+(idx+1)+'</strong><span class="qhome-badge">In queue</span></div>';else if(QD)hd.innerHTML='<div class="qhome-note">Not currently in the queue</div>';else hd.innerHTML='<div class="qhome-note">Waiting for queue data…</div>';}const hs=$('qhomestatus');if(hs)hs.textContent=queueType(QVEH.type)+' · '+QVEH.code;}
@@ -1119,13 +1120,13 @@ function paint(){
   const mt=S.trips.filter(inM),es=S.exp.filter(inM).sort((a,b)=>b.date.localeCompare(a.date)),m=agg(mt),ex=es.reduce((s,x)=>s+x.amt,0);
   const list=S.trips.filter(t=>(Qs?hit(t):inM(t))&&(payFilter==='all'||(payFilter==='unpaid'?t.paid===false:t.paid!==false))).sort(cmp);
   ['all','paid','unpaid'].forEach(k=>{const e=$('f'+(k==='all'?'all':k));if(e)e.classList.toggle('on',payFilter===k)});
-  setT($('ts'),Qs?list.length+' matching trips':`${m.n} trips · ${durationText(m.min)} · ${money(m.inc)}`);
+  setT($('ts'),Qs?list.length+' matching trips':`${tripCountText(m.n)} · ${durationText(m.min)} · ${money(m.inc)}`);
   setH($('tl'),!ready?'<div class="empty">Loading…</div>':list.length?list.map(tcard).join(''):'<div class="empty">No trips found.</div>');
   const T=(l,b,x)=>`<div class="tile"${x?' style="grid-column:1/-1"':''}><span>${l}</span><b${x?' style="font-size:28px;color:var(--ac)"':''}>${b}</b></div>`;
   setH($('ms'),T('Monthly profit',money(m.inc-ex),1)+T('Trips',m.n)+T('Trip minutes',durationText(m.min))+T('Income',money(m.inc))+T('Expenses',money(ex))+T('Extra costs (in income)',money(m.xc),1)+T('Unpaid, all trips',money(ow),1));
   const prevDate=new Date(+mon.slice(0,4),+mon.slice(5)-2,1),prevKey=dts(prevDate).slice(0,7),prevTrips=S.trips.filter(t=>t.date.slice(0,7)===prevKey),prevExpenses=S.exp.filter(x=>x.date.slice(0,7)===prevKey).reduce((a,x)=>a+x.amt,0),prevProfit=prevTrips.reduce((a,x)=>a+x.total,0)-prevExpenses,profit=m.inc-ex;
-  const delta=profit-prevProfit;$('mcompare').textContent=prevTrips.length||prevExpenses?'Compared with '+prevDate.toLocaleDateString('en-US',{month:'long'})+': '+(delta>=0?'up ':'down ')+money(Math.abs(delta))+' in profit.':'No previous-month data to compare yet.';
-  setH($('xl'),es.length?es.map(x=>`<div class="card"><div class="rw"><b>${esc(x.label||'Expense')}</b><b>${money(x.amt)}</b></div><div class="mu">${esc(x.date)}</div><div class="ar"><button class="del e" data-act="eedit" data-id="${esc(x.id)}">Edit</button><button class="del" data-k="exp" data-id="${esc(x.id)}">Delete</button></div></div>`).join(''):'<div class="empty">No expenses this month.</div>');
+  const delta=profit-prevProfit;$('mcompare').textContent=prevTrips.length||prevExpenses?'Compared with '+prevDate.toLocaleDateString(dateLocale(),{month:'long'})+': '+(delta>=0?'up ':'down ')+money(Math.abs(delta))+' in profit.':'No previous-month data to compare yet.';
+  setH($('xl'),es.length?es.map(x=>`<div class="card"><div class="rw"><b>${esc(x.label||'Expense')}</b><b>${money(x.amt)}</b></div><div class="mu">${esc(showDate(x.date))}</div><div class="ar"><button class="del e" data-act="eedit" data-id="${esc(x.id)}">Edit</button><button class="del" data-k="exp" data-id="${esc(x.id)}">Delete</button></div></div>`).join(''):'<div class="empty">No expenses this month.</div>');
   setT($('sn'),S.set.name||'Not set');
   setH($('spl'),S.set.plans.map(p=>`<div class="card"><div class="rw"><b>${esc(p.name)}</b><span class="mu">${esc(p.veh)}</span></div><div class="mu">${fR(p.base)} first hour · ${fR(p.pm)}/min${p.night?` · night ${fR(p.nb)} + ${fR(p.npm)}/min`:''}</div>${bts('pedit','plans',p.id,p.id!=='st')}</div>`).join(''));
   setT($('sct'),g.cats?`Monthly equivalent: ${money(g.cats)} · about ${money(g.cats/g.dim)} per calendar day.`:'Add your pickup rent and other monthly costs to calculate your goal.');
