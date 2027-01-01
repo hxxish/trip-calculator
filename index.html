@@ -630,8 +630,23 @@ function translateDhivehiTree(root=document.body){
     for(const a of ['placeholder','title','aria-label']){const v=el.getAttribute(a);if(v&&DHIVEHI_TEXT[v])el.setAttribute(a,DHIVEHI_TEXT[v]);}
   });
 }
-const dhivehiObserver=new MutationObserver(records=>{if(APP_LANG!=="dv")return;for(const r of records){if(r.type==="characterData")translateDhivehiNode(r.target);for(const n of r.addedNodes||[]){if(n.nodeType===3)translateDhivehiNode(n);else if(n.nodeType===1)translateDhivehiTree(n);}}});
-dhivehiObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
+// Translate newly inserted UI in one batch. Do not observe characterData:
+// translating a text node changes characterData itself and can stall the page
+// when the app updates many live values.
+const dhivehiPending=new Set();let dhivehiFrame=0;
+const dhivehiObserver=new MutationObserver(records=>{
+  if(APP_LANG!=="dv")return;
+  for(const r of records)for(const n of r.addedNodes||[])if(n.nodeType===1||n.nodeType===3)dhivehiPending.add(n);
+  if(!dhivehiFrame&&dhivehiPending.size)dhivehiFrame=requestAnimationFrame(()=>{
+    dhivehiFrame=0;
+    const nodes=[...dhivehiPending];dhivehiPending.clear();
+    for(const n of nodes){
+      if(n.nodeType===3)translateDhivehiNode(n);
+      else if(n.isConnected&&!nodes.some(p=>p!==n&&p.nodeType===1&&p.contains(n)))translateDhivehiTree(n);
+    }
+  });
+});
+dhivehiObserver.observe(document.body,{subtree:true,childList:true});
 if(APP_LANG==="dv")translateDhivehiTree();
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
