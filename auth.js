@@ -207,7 +207,7 @@
     loadingUid=u.id;user=u;
     try {
       pendingWrites=[];try{pendingWrites=JSON.parse(localStorage.getItem('tripcalc.pending.'+u.id)||'[]');}catch(e){}
-      await flushPending(u.id);
+      await withTimeout(flushPending(u.id),8000,'Pending changes sync timed out');
       if(pendingWrites.length){const local=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');if(local){await finish(u,Object.assign(blank(),local),false);setSt('Offline · pending sync');return;}throw new Error('Some changes are still waiting to sync.');}
       const rows=await withTimeout(getRows(u.id),15000,'Account data request timed out');
       passwordAdded=rows.some(r=>r.collection==='meta'&&r.doc_id==='auth'&&r.payload?.password_enabled===true);
