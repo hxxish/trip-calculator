@@ -566,7 +566,7 @@ input,select{accent-color:var(--ac)}
 <div class="card" id="set-backup-card"><div class="r2"><button class="btn" data-act="bk" data-i18n="settings.exportBackup">Export backup</button><button class="btn" data-act="imp" data-i18n="settings.importBackup">Import backup</button></div>
 <div class="rw" style="align-items:center;margin-top:14px"><div><b data-i18n="settings.backupReminders">Backup reminders</b><div class="mu" data-i18n="settings.backupHint">A gentle reminder every 30 days.</div></div><button class="chipb" id="bktoggle" data-act="backupToggle">Off</button></div>
 <div class="mu" id="sst" style="margin-top:12px"></div></div>
-<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 55</div>
+<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 56</div>
 </section>
 </div>
 
@@ -695,6 +695,14 @@ const DEF=[{id:'st',name:'Pickup standard',veh:'Pickup',base:420,pm:7,night:1,nb
 const dSet=()=>({plans:DEF.map(p=>({...p})),cats:[{id:'rent',name:'Pickup rent',amt:0,freq:'monthly'}],goalMode:'daily',name:'',u:0});
 let S={trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()},DB=null,B='',ready=false,got={},tab='home',mon=today().slice(0,7),live=false,A=null,raf=0,payFilter='all',Qs='',sy={},syncing=0,sty,WL=null;
 let MODE='',EID=null,XID=null,DP=null,UN=null,TH='auto',lastHide=0;
+// Explicit bridge for the separately loaded authentication script.
+window.TripCalcBridge={
+  get S(){return S},set S(v){S=v},get A(){return A},set A(v){A=v},
+  get DB(){return DB},set DB(v){DB=v},get B(){return B},set B(v){B=v},
+  get AU(){return AU},set AU(v){AU=v},get got(){return got},set got(v){got=v},
+  get ready(){return ready},set ready(v){ready=v},get K(){return K},set K(v){K=v},
+  get KA(){return KA},set KA(v){KA=v}
+};
 
 let Q_SCOPE='guest',KQ='tripcalc.portqueue.guest.vehicle';
 let QD=null, QTYPE='Lorry', QVEH={type:'',code:''}, QSTATUS='Connecting…', QUPDATED=null, QBUSY=false, QALERT=false, QPOSALERT=false, QPREVCALLED=false, QPREVPOS=null, QERROR='';
@@ -1257,6 +1265,6 @@ sched();
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" onerror="document.getElementById('boot-screen')?.classList.add('off')"></script>
-<script src="auth.js?v=55" onerror="document.getElementById('boot-screen')?.classList.add('off')"></script>
+<script src="auth.js?v=56" onerror="document.getElementById('boot-screen')?.classList.add('off')"></script>
 </body>
 </html>
