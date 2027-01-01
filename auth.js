@@ -17,8 +17,6 @@
     if (status) status.textContent = 'Offline · this device';
     return;
   }
-  const APP=window.TripCalcBridge;
-  if(!APP) throw new Error('Trip Calculator app state bridge is unavailable. Refresh the page.');
   const client = window.supabase.createClient(AUTH_URL, AUTH_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
@@ -35,13 +33,10 @@
     '.ag-divider{display:flex;align-items:center;gap:10px;color:var(--mu);font-size:12px;margin:16px 0}.ag-divider:before,.ag-divider:after{content:"";height:1px;background:var(--bd);flex:1}' +
     '.ag-field{display:block;margin:12px 0 5px;font-size:13px;color:var(--mu)}.ag-input{width:100%;min-height:48px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}' +
     '.ag-status{min-height:22px;margin-top:12px;color:var(--mu);font-size:13px;overflow-wrap:anywhere}.ag-link{border:0;background:none;color:var(--ac);font:inherit;font-size:13px;font-weight:700;padding:10px 0}' +
-    '.ag-code{letter-spacing:.35em;text-align:center;font-size:22px}.ag-small{font-size:12px;color:var(--mu);line-height:1.5;margin-top:14px}.ag-actions{display:grid;gap:8px;margin-top:18px}.ag-actions .ag-btn{margin:0}.ag-pass-wrap{position:relative}.ag-pass-wrap .ag-input{padding-right:54px}.ag-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--mu);padding:8px;min-width:40px;min-height:40px}.ag-btn,.ag-link,.ag-input{transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,transform .2s}.ag-btn:focus-visible,.ag-link:focus-visible,.ag-input:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 30%,transparent);outline-offset:2px}.ag-input:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 12%,transparent)}.ag-btn:not(:disabled):active{transform:scale(.985)}' + 'html[dir="rtl"] #auth-gate{direction:ltr;text-align:left}html[dir="rtl"] #auth-gate input{direction:ltr;text-align:left}';
+    '.ag-code{letter-spacing:.35em;text-align:center;font-size:22px}.ag-small{font-size:12px;color:var(--mu);line-height:1.5;margin-top:14px}.ag-actions{display:grid;gap:8px;margin-top:18px}.ag-actions .ag-btn{margin:0}.ag-pass-wrap{position:relative}.ag-pass-wrap .ag-input{padding-right:54px}.ag-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--mu);padding:8px;min-width:40px;min-height:40px}.ag-btn,.ag-link,.ag-input{transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s,transform .2s}.ag-btn:focus-visible,.ag-link:focus-visible,.ag-input:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 30%,transparent);outline-offset:2px}.ag-input:focus{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 12%,transparent)}.ag-btn:not(:disabled):active{transform:scale(.985)}';
   document.head.appendChild(css);
   const gate = document.createElement('div');
   gate.id = 'auth-gate';
-  gate.dir = 'ltr';
-  gate.style.direction = 'ltr';
-  gate.style.textAlign = 'left';
   document.body.appendChild(gate);
   document.body.classList.add('auth-mode');
   if ($('lock')) $('lock').classList.remove('on');
@@ -86,7 +81,7 @@
   function blank() { return {trips:[],exp:[],seq:0,tomb:{},dirty:0,set:dSet()}; }
   function hasLegacy(p) {
     return !!(p && ((p.trips||[]).length || (p.exp||[]).length || p.set?.name || p.set?.veh ||
-      (p.set?.plans||[]).length>2 || (p.set?.cats||[]).some(x=>x.id!=='rent'||(+x.amt||0)!==0) || !!APP.A));
+      (p.set?.plans||[]).length>2 || (p.set?.cats||[]).some(x=>x.id!=='rent'||(+x.amt||0)!==0) || !!A));
   }
   function fromRows(rows) {
     const s=blank();
@@ -116,12 +111,12 @@
     if(error) throw error;
   }
   function installAdapter(uid) {
-    APP.DB={collection(path){const collection=String(path).split('/').pop();return {doc(id){return {
+    DB={collection(path){const collection=String(path).split('/').pop();return {doc(id){return {
       async set(payload){
         lastWrite=Date.now();
-        if(collection==='trips'||collection==='exp'){const a=APP.S[collection],i=a.findIndex(x=>String(x.id)===String(id));if(i<0)a.push(payload);else a[i]=payload;}
-        else if(collection==='meta'&&id==='set') APP.S.set=Object.assign(dSet(),payload);
-        else if(collection==='meta'&&id==='c') APP.S.seq=Number(payload.seq||0);
+        if(collection==='trips'||collection==='exp'){const a=S[collection],i=a.findIndex(x=>String(x.id)===String(id));if(i<0)a.push(payload);else a[i]=payload;}
+        else if(collection==='meta'&&id==='set') S.set=Object.assign(dSet(),payload);
+        else if(collection==='meta'&&id==='c') S.seq=Number(payload.seq||0);
         lsSave();sched();
         writesInFlight++;
         try{await writeOne(uid,collection,id,payload);setSt('Synced');}
@@ -130,14 +125,14 @@
       },
       async delete(){
         lastWrite=Date.now();
-        if(collection==='trips'||collection==='exp') APP.S[collection]=APP.S[collection].filter(x=>String(x.id)!==String(id));
+        if(collection==='trips'||collection==='exp') S[collection]=S[collection].filter(x=>String(x.id)!==String(id));
         lsSave();sched();
         writesInFlight++;
         try{const {error}=await client.from(TABLE).delete().eq('user_id',uid).eq('collection',collection).eq('doc_id',String(id));if(error)throw error;setSt('Synced');}
         catch(e){pendingWrites.push({op:'delete',collection,id:String(id)});savePending(uid);setSt('Offline · pending sync');throw e;}
         finally{writesInFlight=Math.max(0,writesInFlight-1);}
       }
-    };}};}}; APP.B=uid+'/';
+    };}};}}; B=uid+'/';
   }
   function savePending(uid){try{localStorage.setItem('tripcalc.pending.'+uid,JSON.stringify(pendingWrites));}catch(e){}}
   async function flushPending(uid){
@@ -165,7 +160,7 @@
     try {
       const rows=await getRows(uid);
       if(uid!==activeUid||writesInFlight||pendingWrites.length||Date.now()-lastWrite<1800)return;
-      const active=APP.A;APP.S=fromRows(rows);APP.A=active;lsSave();APP.ready=true;APP.got.t=1;APP.got.e=1;sched();setSt('Synced');
+      const active=A;S=fromRows(rows);A=active;lsSave();ready=true;got.t=1;got.e=1;sched();setSt('Synced');
     }catch(e){console.warn('Cloud refresh failed',e);}
     finally{syncInFlight=false;}
   }
@@ -194,9 +189,9 @@
   function showError(m) { show('login');say(m||'Something went wrong. Please try again.',true); }
   async function finish(userObj,state,carryActive) {
     user=userObj;activeUid=userObj.id;loadingUid=null;
-    APP.K='tripcalc.v1.'+userObj.id; APP.KA='tripcalc.active.'+userObj.id;
-    if(!carryActive){try{APP.A=JSON.parse(localStorage.getItem(APP.KA)||'null');}catch(e){APP.A=null;}}
-    const meta=userObj.user_metadata||{};const displayName=String(meta.full_name||meta.name||meta.display_name||'').trim();APP.AU={u:displayName};APP.S=state;installAdapter(userObj.id);APP.ready=true;APP.got.t=1;APP.got.e=1;lsSave();
+    K='tripcalc.v1.'+userObj.id; KA='tripcalc.active.'+userObj.id;
+    if(!carryActive){try{A=JSON.parse(localStorage.getItem(KA)||'null');}catch(e){A=null;}}
+    const meta=userObj.user_metadata||{};const displayName=String(meta.full_name||meta.name||meta.display_name||'').trim();AU={u:displayName};S=state;installAdapter(userObj.id);ready=true;got.t=1;got.e=1;lsSave();
     if(!state.__cloudLoaded){delete state.__cloudLoaded;try{await withTimeout(writeRows(userObj.id,state),4500,'Cloud sync timed out');setSt('Synced');}catch(e){console.warn('Cloud sync deferred',e);setSt('Saved on this phone');}}
     else {delete state.__cloudLoaded;setSt('Synced');}
     window.dispatchEvent(new CustomEvent('tripcalc-account-change',{detail:{uid:userObj.id}}));
@@ -207,24 +202,20 @@
     loadingUid=u.id;user=u;
     try {
       pendingWrites=[];try{pendingWrites=JSON.parse(localStorage.getItem('tripcalc.pending.'+u.id)||'[]');}catch(e){}
-      await withTimeout(flushPending(u.id),8000,'Pending changes sync timed out');
+      await flushPending(u.id);
       if(pendingWrites.length){const local=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');if(local){await finish(u,Object.assign(blank(),local),false);setSt('Offline · pending sync');return;}throw new Error('Some changes are still waiting to sync.');}
-      const rows=await withTimeout(getRows(u.id),15000,'Account data request timed out');
+      const rows=await withTimeout(getRows(u.id),4500,'Account data request timed out');
       passwordAdded=rows.some(r=>r.collection==='meta'&&r.doc_id==='auth'&&r.payload?.password_enabled===true);
       if(rows.length){const s=fromRows(rows);s.__cloudLoaded=true;await finish(u,s,false);return;}
       let cached=null;try{cached=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');}catch(e){}
       if(cached&&(hasLegacy(cached)||pendingWrites.length)){await finish(u,Object.assign(blank(),cached),false);return;}
-      const legacy={trips:[...(APP.S.trips||[])],exp:[...(APP.S.exp||[])],seq:APP.S.seq||0,tomb:APP.S.tomb||{},dirty:0,set:JSON.parse(JSON.stringify(APP.S.set||dSet()))};
+      const legacy={trips:[...(S.trips||[])],exp:[...(S.exp||[])],seq:S.seq||0,tomb:S.tomb||{},dirty:0,set:JSON.parse(JSON.stringify(S.set||dSet()))};
       if(hasLegacy(legacy)){pendingUser=u;pendingLegacy=legacy;loadingUid=null;show('migrate');return;}
       await finish(u,blank(),false);
     } catch(e) {
-      console.error('Account load failed',e,{code:e?.code,details:e?.details,hint:e?.hint});
-      let fallbackError=null;
-      try {const c=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');if(c){await finish(u,Object.assign(blank(),c),false);setSt('Offline · changes may not sync');return;}}catch(fallback){fallbackError=fallback;console.error('Local account fallback failed',fallback);}
-      loadingUid=null;
-      const reason=String(e?.message||e||'Unknown error');
-      const fallbackReason=fallbackError?' Local fallback: '+String(fallbackError?.message||fallbackError):'';
-      showError('Could not load your account data: '+reason+fallbackReason);
+      console.error('Account load failed',e);
+      try {const c=JSON.parse(localStorage.getItem('tripcalc.v1.'+u.id)||'null');if(c){await finish(u,Object.assign(blank(),c),false);setSt('Offline · changes may not sync');return;}}catch(ignore){}
+      loadingUid=null;showError('Could not load your account data. Check your connection and try again.');
     }
   }
   async function migrate() {
@@ -286,7 +277,7 @@
     if(activeUid){try{lsSave();}catch(e){}}
     if(channel){client.removeChannel(channel);channel=null;}
     window.dispatchEvent(new CustomEvent('tripcalc-account-change',{detail:{uid:null}}));
-    user=null;activeUid=null;loadingUid=null;pendingUser=null;pendingLegacy=null;passwordAdded=false;APP.DB=null;APP.B='';APP.AU=null;APP.A=null;APP.S=blank();APP.ready=false;APP.got={};
+    user=null;activeUid=null;loadingUid=null;pendingUser=null;pendingLegacy=null;passwordAdded=false;DB=null;B='';AU=null;A=null;S=blank();ready=false;got={};
     document.body.classList.add('auth-mode');if($('lock'))$('lock').classList.remove('on');tab='code';otpEmail='';show('login');sched();
   }
   async function deleteAccount() {
