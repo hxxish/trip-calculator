@@ -566,7 +566,7 @@ input,select{accent-color:var(--ac)}
 <div class="card" id="set-backup-card"><div class="r2"><button class="btn" data-act="bk" data-i18n="settings.exportBackup">Export backup</button><button class="btn" data-act="imp" data-i18n="settings.importBackup">Import backup</button></div>
 <div class="rw" style="align-items:center;margin-top:14px"><div><b data-i18n="settings.backupReminders">Backup reminders</b><div class="mu" data-i18n="settings.backupHint">A gentle reminder every 30 days.</div></div><button class="chipb" id="bktoggle" data-act="backupToggle">Off</button></div>
 <div class="mu" id="sst" style="margin-top:12px"></div></div>
-<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 52</div>
+<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 53</div>
 </section>
 </div>
 
@@ -1108,17 +1108,17 @@ function paint(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===tab));
   $('live').classList.toggle('on',!!A&&live);
   const h=new Date().getHours(),nm=S.set.name||'';
-  setT($('gr'),(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(nm?', '+nm:''));
+  setT($('gr'),tr(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(nm?', '+nm:''));
   setT($('hd'),new Date().toLocaleDateString(dateLocale(),{weekday:'long',day:'numeric',month:'long'}));
   $('hs').hidden=!!A;$('hr').hidden=!A;$('ic').hidden=SA;
   const all=[...S.trips].sort(cmp),td=agg(S.trips.filter(t=>t.date===today())),g=goal();
   const owed=S.trips.filter(t=>t.paid===false),ow=owed.reduce((s,t)=>s+t.total,0);
   setT($('t1'),v(td.n));setT($('t2'),v(money(td.inc)));setT($('t3'),v(money(g.earned-g.ex)));
   const weekly=S.set.goalMode==='weekly',target=weekly?g.weekly:g.g,progress=weekly?g.weekEarned:g.td;
-  setT($('goal-title'),weekly?'This week’s goal':'Today’s goal');setT($('gv'),money(target));
+  setT($('goal-title'),tr(weekly?'This week’s goal':'Today’s goal'));setT($('gv'),money(target));
   $('gb').style.width=(target>0?Math.min(100,progress/target*100):g.need>0?100:0)+'%';
-  setT($('gt'),g.need<=0?'Set your pickup rent and costs in Settings':target<=0?'Month target reached 🎉':progress>=target?(weekly?'Weekly goal reached 🎉':'Goal reached 🎉'):money(target-progress)+' to go · earned '+money(progress)+(weekly?' this week':' today'));
-  setT($('gm'),weekly?`Sunday–Saturday · ${money(g.weekEarned)} earned so far`:g.need>0?`Month: ${money(g.earned)} of ${money(g.need)} needed · ${g.left} day${g.left>1?'s':''} left`:'');
+  setT($('gt'),g.need<=0?tr('Set your pickup rent and costs in Settings'):target<=0?tr('Month target reached 🎉'):progress>=target?tr(weekly?'Weekly goal reached 🎉':'Goal reached 🎉'):weekly?money(target-progress)+' to go · earned '+money(progress)+' this week':APP_LANG==='dv'?money(target-progress)+' ބާކީ · މިއަދު '+money(progress)+' ލިބިއްޖެ':money(target-progress)+' to go · earned '+money(progress)+' today');
+  setT($('gm'),weekly?`Sunday–Saturday · ${money(g.weekEarned)} earned so far`:g.need>0?APP_LANG==='dv'?`މަސް: ${money(g.need)} ގެ ތެރެއިން ${money(g.earned)} ލިބިއްޖެ · ${g.left} ދުވަސް ބާކީ`:`Month: ${money(g.earned)} of ${money(g.need)} needed · ${g.left} day${g.left>1?'s':''} left`:'');
   $('ow').hidden=!owed.length;setT($('owt'),money(ow)+' · '+L(owed.length+' unpaid trip'+(owed.length>1?'s':''),'ފައިސާ ނުލިބޭ '+owed.length+' ދަތުރު'));
   setH($('hw'),'<h3>'+ (APP_LANG==='dv'?'ދަތުރުގެ އަގުތައް ހިސާބުކުރާ ގޮތް:':'How fares work') +'</h3>'+S.set.plans.map((p,i)=>`<div class="gd"><i class="${i%3===1?'n':i%3===2?'s':''}"></i><div><b dir="auto">${esc(p.name)}:</b> ${APP_LANG==='dv'?'ފުރަތަމަ ގަޑިއިރަށް (1 މިނިޓް ވިޔަސް) '+fR(p.base)+'، އޭގެ ފަހުން މިނިޓަކަށް '+fR(p.pm)+'.':fR(p.base)+' for the first hour (even for 1 minute), then '+fR(p.pm)+' per minute.'}${p.night?(APP_LANG==='dv'?' ރޭގަނޑު ގަވައިދު: 22:01 ގެ ފަހުން ފަށައި 23:00 ފަހަނައަޅައިދާނަމަ ފުރަތަމަ ގަޑިއިރަށް '+fR(p.nb)+'؛ އަދި 23:00 އިން ފެށިގެން ހެނދުނު 6:00 އާ ހަމައަށް މިނިޓަކަށް '+fR(p.npm)+'.':' Night rules: start after 22:01 and pass 23:00 and the first hour is '+fR(p.nb)+'; each minute after 23:00 is '+fR(p.npm)+' until 6:00.') :''}</div></div>`).join(''));
   setH($('recent'),!ready?'<div class="empty">Loading…</div>':all.length?all.slice(0,3).map(mini).join(''):'<div class="empty">No trips yet. Tap Start trip to begin.</div>');
