@@ -583,7 +583,7 @@ label{font-weight:600}
 <div class="card" id="set-backup-card"><div class="r2"><button class="btn" data-act="bk" data-i18n="settings.exportBackup">Export backup</button><button class="btn" data-act="imp" data-i18n="settings.importBackup">Import backup</button></div>
 <div class="rw" style="align-items:center;margin-top:14px"><div><b data-i18n="settings.backupReminders">Backup reminders</b><div class="mu" data-i18n="settings.backupHint">A gentle reminder every 30 days.</div></div><button class="chipb" id="bktoggle" data-act="backupToggle">Off</button></div>
 <div class="mu" id="sst" style="margin-top:12px"></div></div>
-<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 55</div>
+<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 56</div>
 </section>
 </div>
 
@@ -693,6 +693,8 @@ const tms=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const today=()=>dts(new Date()),nowT=()=>tms(new Date());
 const dateLocale=()=>APP_LANG==='dv'?'dv-MV':'en-US';
 const DV_MONTHS=['ޖެނުއަރީ','ފެބްރުއަރީ','މާރޗް','އޭޕްރީލް','މޭ','ޖޫން','ޖުލައި','އޯގަސްޓް','ސެޕްޓެމްބަރ','އޮކްޓޯބަރ','ނޮވެމްބަރ','ޑިސެމްބަރ'];
+const DV_WEEKDAYS=['އާދީއްތަ','ހޯމަ','އަންގާރަ','ބުދަ','ބުރާސްފަތި','ހުކުރު','ހޮނިހިރު'];
+const weekdayName=d=>APP_LANG==='dv'?DV_WEEKDAYS[d.getDay()]:d.toLocaleDateString(dateLocale(),{weekday:'long'});
 const monthName=d=>APP_LANG==='dv'?DV_MONTHS[d.getMonth()]:d.toLocaleDateString(dateLocale(),{month:'long'});
 const monthYear=d=>APP_LANG==='dv'?monthName(d)+' '+d.getFullYear():d.toLocaleDateString(dateLocale(),{month:'long',year:'numeric'});
 const showDate=(value,options)=>{const d=value instanceof Date?value:new Date(String(value).length===10?value+'T00:00:00':value);if(APP_LANG==='dv'&&!options)return d.getDate()+' '+monthName(d)+' '+d.getFullYear();return d.toLocaleDateString(dateLocale(),options||{day:'numeric',month:'short',year:'numeric'});};
@@ -1129,7 +1131,7 @@ function paint(){
   $('live').classList.toggle('on',!!A&&live);
   const h=new Date().getHours(),nm=S.set.name||'';
   setT($('gr'),tr(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(nm?', '+nm:''));
-  const homeDate=new Date();setT($('hd'),APP_LANG==='dv'?homeDate.toLocaleDateString('en-US',{weekday:'long'})+' '+homeDate.getDate()+' '+monthName(homeDate):homeDate.toLocaleDateString(dateLocale(),{weekday:'long',day:'numeric',month:'long'}));
+  const homeDate=new Date();setT($('hd'),APP_LANG==='dv'?weekdayName(homeDate)+' '+homeDate.getDate()+' '+monthName(homeDate):homeDate.toLocaleDateString(dateLocale(),{weekday:'long',day:'numeric',month:'long'}));
   $('hs').hidden=!!A;$('hr').hidden=!A;$('ic').hidden=SA;
   const all=[...S.trips].sort(cmp),td=agg(S.trips.filter(t=>t.date===today())),g=goal();
   const owed=S.trips.filter(t=>t.paid===false),ow=owed.reduce((s,t)=>s+t.total,0);
