@@ -583,7 +583,7 @@ label{font-weight:600}
 <div class="card" id="set-backup-card"><div class="r2"><button class="btn" data-act="bk" data-i18n="settings.exportBackup">Export backup</button><button class="btn" data-act="imp" data-i18n="settings.importBackup">Import backup</button></div>
 <div class="rw" style="align-items:center;margin-top:14px"><div><b data-i18n="settings.backupReminders">Backup reminders</b><div class="mu" data-i18n="settings.backupHint">A gentle reminder every 30 days.</div></div><button class="chipb" id="bktoggle" data-act="backupToggle">Off</button></div>
 <div class="mu" id="sst" style="margin-top:12px"></div></div>
-<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 56</div>
+<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 57</div>
 </section>
 </div>
 
@@ -857,7 +857,7 @@ function tick(){
   if(!live)return;
   setT($('lf'),tot,1);setT($('lt'),el);setH($('lb'),lines(r,A.xc||0));
   setT($('lbad'),p.night?(isNight(tod(nm))?'Night rate':'Day rate'):p.name);
-  setH($('lnm'),`<div class="live-trip-name">${esc(A.name||'Trip')}</div><div class="live-start-time">Started ${esc(tms(new Date(A.S)))}</div>`);
+  setH($('lnm'),`<div class="live-trip-name">${esc(A.name||'Trip')}</div><div class="live-start-time">${esc(tr('Started'))} ${esc(tms(new Date(A.S)))}</div>`);
   setH($('lrs'),S.set.plans.map(x=>`<button data-act="rp" data-id="${esc(x.id)}" class="${x.id===A.type?'on':''}">${esc(x.name)}</button>`).join(''));
 }
 function syncX(){$('xi').value=A.xc||'';$('xdi').value=A.xd||''}
