@@ -583,7 +583,7 @@ label{font-weight:600}
 <div class="card" id="set-backup-card"><div class="r2"><button class="btn" data-act="bk" data-i18n="settings.exportBackup">Export backup</button><button class="btn" data-act="imp" data-i18n="settings.importBackup">Import backup</button></div>
 <div class="rw" style="align-items:center;margin-top:14px"><div><b data-i18n="settings.backupReminders">Backup reminders</b><div class="mu" data-i18n="settings.backupHint">A gentle reminder every 30 days.</div></div><button class="chipb" id="bktoggle" data-act="backupToggle">Off</button></div>
 <div class="mu" id="sst" style="margin-top:12px"></div></div>
-<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 54</div>
+<div class="mu" id="app-version" style="text-align:center;padding:16px 0 24px">Version 0.2.0 · Build 55</div>
 </section>
 </div>
 
@@ -692,7 +692,10 @@ const dts=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const tms=d=>pad(d.getHours())+':'+pad(d.getMinutes());
 const today=()=>dts(new Date()),nowT=()=>tms(new Date());
 const dateLocale=()=>APP_LANG==='dv'?'dv-MV':'en-US';
-const showDate=(value,options)=>{const d=value instanceof Date?value:new Date(String(value).length===10?value+'T00:00:00':value);return d.toLocaleDateString(dateLocale(),options||{day:'numeric',month:'short',year:'numeric'});};
+const DV_MONTHS=['ޖެނުއަރީ','ފެބްރުއަރީ','މާރޗް','އޭޕްރީލް','މޭ','ޖޫން','ޖުލައި','އޯގަސްޓް','ސެޕްޓެމްބަރ','އޮކްޓޯބަރ','ނޮވެމްބަރ','ޑިސެމްބަރ'];
+const monthName=d=>APP_LANG==='dv'?DV_MONTHS[d.getMonth()]:d.toLocaleDateString(dateLocale(),{month:'long'});
+const monthYear=d=>APP_LANG==='dv'?monthName(d)+' '+d.getFullYear():d.toLocaleDateString(dateLocale(),{month:'long',year:'numeric'});
+const showDate=(value,options)=>{const d=value instanceof Date?value:new Date(String(value).length===10?value+'T00:00:00':value);if(APP_LANG==='dv'&&!options)return d.getDate()+' '+monthName(d)+' '+d.getFullYear();return d.toLocaleDateString(dateLocale(),options||{day:'numeric',month:'short',year:'numeric'});};
 const showDateTime=value=>new Date(value).toLocaleString(dateLocale());
 const durationText=n=>APP_LANG==='dv'?Number(n).toLocaleString('en-US')+' '+DHIVEHI_TEXT.min:Number(n).toLocaleString('en-US')+' min';
 const tripCountText=n=>APP_LANG==='dv'?Number(n).toLocaleString('en-US')+' '+DHIVEHI_TEXT.trips:Number(n).toLocaleString('en-US')+' trips';
@@ -945,7 +948,7 @@ function pdfFrom(c){return pdfFromPages([c])}
 function monthlyReport(){
   const trips=S.trips.filter(inM).sort(cmp),expenses=S.exp.filter(inM),income=trips.reduce((a,t)=>a+t.total,0),cost=expenses.reduce((a,x)=>a+x.amt,0),profit=income-cost,minutes=trips.reduce((a,t)=>a+t.dur,0),unpaid=trips.filter(t=>t.paid===false).reduce((a,t)=>a+t.total,0);
   const W=900,H=Math.max(1120,760+trips.length*46+expenses.length*38),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--bg').trim(),card=cs.getPropertyValue('--card').trim(),tx=cs.getPropertyValue('--tx').trim(),mu=cs.getPropertyValue('--mu').trim(),ac=cs.getPropertyValue('--ac').trim(),bd=cs.getPropertyValue('--bd').trim();
-  x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,190);x.fillStyle='#ffffff';x.font='700 28px "Noto Sans Faruma",sans-serif';x.fillText('TRIP CALCULATOR',56,62);x.font='700 46px "Noto Sans Faruma",sans-serif';x.fillText(new Date(+mon.slice(0,4),+mon.slice(5)-1,1).toLocaleDateString(dateLocale(),{month:'long',year:'numeric'}),56,125);x.font='20px "Noto Sans Faruma",sans-serif';x.fillText(tr('Monthly earnings report'),56,160);
+  x.fillStyle=bg;x.fillRect(0,0,W,H);x.fillStyle=ac;x.fillRect(0,0,W,190);x.fillStyle='#ffffff';x.font='700 28px "Noto Sans Faruma",sans-serif';x.fillText('TRIP CALCULATOR',56,62);x.font='700 46px "Noto Sans Faruma",sans-serif';x.fillText(monthYear(new Date(+mon.slice(0,4),+mon.slice(5)-1,1)),56,125);x.font='20px "Noto Sans Faruma",sans-serif';x.fillText(tr('Monthly earnings report'),56,160);
   const box=(xx,yy,w,h,label,value)=>{x.fillStyle=card;x.fillRect(xx,yy,w,h);x.strokeStyle=bd;x.strokeRect(xx,yy,w,h);x.fillStyle=mu;x.font='18px "Noto Sans Faruma",sans-serif';x.fillText(label,xx+20,yy+34);x.fillStyle=tx;x.font='700 28px "Noto Sans Faruma",sans-serif';x.fillText(value,xx+20,yy+76)};
   box(56,220,250,112,tr('Income'),money(income));box(325,220,250,112,tr('Expenses'),money(cost));box(594,220,250,112,L('Profit','ފައިދާ'),money(profit));box(56,350,250,112,tr('Trips'),String(trips.length));box(325,350,250,112,tr('Trip time'),Math.floor(minutes/60)+'h '+(minutes%60)+'m');box(594,350,250,112,tr('Unpaid'),money(unpaid));
   let y=520;x.fillStyle=tx;x.font='700 24px "Noto Sans Faruma",sans-serif';x.fillText(L('Trip records','ދަތުރު ރެކޯޑްތައް'),56,y);y+=24;x.strokeStyle=bd;x.beginPath();x.moveTo(56,y);x.lineTo(844,y);x.stroke();y+=30;
@@ -1126,7 +1129,7 @@ function paint(){
   $('live').classList.toggle('on',!!A&&live);
   const h=new Date().getHours(),nm=S.set.name||'';
   setT($('gr'),tr(h<12?'Good morning':h<18?'Good afternoon':'Good evening')+(nm?', '+nm:''));
-  setT($('hd'),new Date().toLocaleDateString(dateLocale(),{weekday:'long',day:'numeric',month:'long'}));
+  const homeDate=new Date();setT($('hd'),APP_LANG==='dv'?homeDate.toLocaleDateString('en-US',{weekday:'long'})+' '+homeDate.getDate()+' '+monthName(homeDate):homeDate.toLocaleDateString(dateLocale(),{weekday:'long',day:'numeric',month:'long'}));
   $('hs').hidden=!!A;$('hr').hidden=!A;$('ic').hidden=SA;
   const all=[...S.trips].sort(cmp),td=agg(S.trips.filter(t=>t.date===today())),g=goal();
   const owed=S.trips.filter(t=>t.paid===false),ow=owed.reduce((s,t)=>s+t.total,0);
@@ -1139,7 +1142,7 @@ function paint(){
   $('ow').hidden=!owed.length;setT($('owt'),money(ow)+' · '+L(owed.length+' unpaid trip'+(owed.length>1?'s':''),'ފައިސާ ނުލިބޭ '+owed.length+' ދަތުރު'));
   setH($('hw'),'<h3>'+ (APP_LANG==='dv'?'ދަތުރުގެ އަގުތައް ހިސާބުކުރާ ގޮތް:':'How fares work') +'</h3>'+S.set.plans.map((p,i)=>`<div class="gd"><i class="${i%3===1?'n':i%3===2?'s':''}"></i><div><b dir="auto">${esc(p.name)}:</b> ${APP_LANG==='dv'?'ފުރަތަމަ ގަޑިއިރަށް (1 މިނިޓް ވިޔަސް) '+fR(p.base)+'، އޭގެ ފަހުން މިނިޓަކަށް '+fR(p.pm)+'.':fR(p.base)+' for the first hour (even for 1 minute), then '+fR(p.pm)+' per minute.'}${p.night?(APP_LANG==='dv'?' ރޭގަނޑު ގަވައިދު: 22:01 ގެ ފަހުން ފަށައި 23:00 ފަހަނައަޅައިދާނަމަ ފުރަތަމަ ގަޑިއިރަށް '+fR(p.nb)+'؛ އަދި 23:00 އިން ފެށިގެން ހެނދުނު 6:00 އާ ހަމައަށް މިނިޓަކަށް '+fR(p.npm)+'.':' Night rules: start after 22:01 and pass 23:00 and the first hour is '+fR(p.nb)+'; each minute after 23:00 is '+fR(p.npm)+' until 6:00.') :''}</div></div>`).join(''));
   setH($('recent'),!ready?'<div class="empty">Loading…</div>':all.length?all.slice(0,3).map(mini).join(''):'<div class="empty">No trips yet. Tap Start trip to begin.</div>');
-  const ml=new Date(+mon.slice(0,4),+mon.slice(5)-1,1).toLocaleDateString(dateLocale(),{month:'long',year:'numeric'});
+  const ml=monthYear(new Date(+mon.slice(0,4),+mon.slice(5)-1,1));
   setT($('ml1'),ml);setT($('ml2'),ml);
   const mt=S.trips.filter(inM),es=S.exp.filter(inM).sort((a,b)=>b.date.localeCompare(a.date)),m=agg(mt),ex=es.reduce((s,x)=>s+x.amt,0);
   const list=S.trips.filter(t=>(Qs?hit(t):inM(t))&&(payFilter==='all'||(payFilter==='unpaid'?t.paid===false:t.paid!==false))).sort(cmp);
@@ -1149,7 +1152,7 @@ function paint(){
   const T=(l,b,x)=>`<div class="tile"${x?' style="grid-column:1/-1"':''}><span>${l}</span><b${x?' style="font-size:28px;color:var(--ac)"':''}>${b}</b></div>`;
   setH($('ms'),T('Monthly profit',money(m.inc-ex),1)+T('Trips',m.n)+T('Trip minutes',durationText(m.min))+T('Income',money(m.inc))+T('Expenses',money(ex))+T('Extra costs (in income)',money(m.xc),1)+T('Unpaid, all trips',money(ow),1));
   const prevDate=new Date(+mon.slice(0,4),+mon.slice(5)-2,1),prevKey=dts(prevDate).slice(0,7),prevTrips=S.trips.filter(t=>t.date.slice(0,7)===prevKey),prevExpenses=S.exp.filter(x=>x.date.slice(0,7)===prevKey).reduce((a,x)=>a+x.amt,0),prevProfit=prevTrips.reduce((a,x)=>a+x.total,0)-prevExpenses,profit=m.inc-ex;
-  const delta=profit-prevProfit;$('mcompare').textContent=prevTrips.length||prevExpenses?'Compared with '+prevDate.toLocaleDateString(dateLocale(),{month:'long'})+': '+(delta>=0?'up ':'down ')+money(Math.abs(delta))+' in profit.':'No previous-month data to compare yet.';
+  const delta=profit-prevProfit;$('mcompare').textContent=prevTrips.length||prevExpenses?(APP_LANG==='dv'?monthName(prevDate)+(delta>=0?' އާ އަޅާބަލާއިރު، ފައިދާ ':' އާ އަޅާބަލާއިރު، ފައިދާ ')+money(Math.abs(delta))+(delta>=0?' އިން މަތިވެއްޖެ.':' އިން ދަށްވެއްޖެ.'):'Compared with '+prevDate.toLocaleDateString(dateLocale(),{month:'long'})+': '+(delta>=0?'up ':'down ')+money(Math.abs(delta))+' in profit.'):'No previous-month data to compare yet.';
   setH($('xl'),es.length?es.map(x=>`<div class="card"><div class="rw"><b>${esc(x.label||'Expense')}</b><b>${money(x.amt)}</b></div><div class="mu">${esc(showDate(x.date))}</div><div class="ar"><button class="del e" data-act="eedit" data-id="${esc(x.id)}">Edit</button><button class="del" data-k="exp" data-id="${esc(x.id)}">Delete</button></div></div>`).join(''):'<div class="empty">No expenses this month.</div>');
   setT($('sn'),S.set.name||'Not set');
   setH($('spl'),S.set.plans.map(p=>`<div class="card"><div class="rw"><b>${esc(p.name)}</b><span class="mu">${esc(p.veh)}</span></div><div class="mu">${fR(p.base)} first hour · ${fR(p.pm)}/min${p.night?` · night ${fR(p.nb)} + ${fR(p.npm)}/min`:''}</div>${bts('pedit','plans',p.id,p.id!=='st')}</div>`).join(''));
