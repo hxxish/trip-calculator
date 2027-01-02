@@ -1,4 +1,4 @@
-const C='trips-v54';
+const C='trips-v55';
 const F=['./','./NotoSans_Faruma_U18.ttf','./index.html','./auth.js','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const ROOT=new URL('./',self.registration.scope).pathname;
 const ASSETS=new Set(F.map(path=>new URL(path,self.registration.scope).pathname));
